@@ -6,8 +6,8 @@ import {K, KFONT, KMOTION, KTYPE} from './tokens';
 import {appear} from './appear';
 
 /**
- * The one sentence on screen, in heavy display type. Words rise in one by one;
- * ONE *key* word gets a yellow bar swept behind it. HTML; `x` is the LEFT edge, `y` the top.
+ * The one sentence on screen, in heavy display type. The whole sentence rises in as one piece;
+ * then ONE *key* word gets a yellow bar swept behind it. HTML; `x` is the LEFT edge, `y` the top.
  * align: left (default), right or center within width `w`.
  */
 export const Headline: React.FC<{
@@ -16,35 +16,30 @@ export const Headline: React.FC<{
 }> = ({text, at, out = 1e9, x = 80, y, w, size = KTYPE.headline, align = 'left', color = K.ink}) => {
   const f = useCurrentFrame();
   const {width} = useVideoConfig();
-  if (f < at - 1 || f > out + KMOTION.wordOut + 12) return null;
+  if (f < at - 1 || f > out + KMOTION.headlineOut + 2) return null;
   const words = text.split(' ');
-  const st = KMOTION.wordStagger;
-  const landed = at + words.length * st + 6;
-  // the whole exit finishes within wordOut + 4 frames however long the sentence, so the next headline never overlaps
-  const outSt = Math.min(1.5, 4 / words.length);
+  const p = prog(f, at, KMOTION.headlineIn, outE);
+  const q = prog(f, out, KMOTION.headlineOut, inE);
+  const landed = at + KMOTION.headlineIn - 4;
+  const b = (1 - p) * 8 + q * 8;
   return (
     <div
       style={{
         position: 'absolute', left: x, top: y, width: w ?? width - 2 * x, textAlign: align,
-        fontFamily: KFONT.display, fontSize: size, lineHeight: 1.06, letterSpacing: '-0.01em', color,
+        fontFamily: KFONT.headline, fontWeight: KFONT.headlineWeight, fontSize: size, lineHeight: 1.06, letterSpacing: '-0.01em', color,
+        opacity: Math.min(1, p * 1.4) * (1 - q),
+        transform: `translateY(${((1 - p) * 0.45 - q * 0.35) * size}px)`,
+        filter: b > 0.3 ? `blur(${b.toFixed(2)}px)` : undefined,
       }}
     >
       {words.map((raw, i) => {
         const hl = raw.startsWith('*');
         const word = raw.replace(/\*/g, '');
-        const p = prog(f, at + i * st, KMOTION.wordIn, outE);
-        const q = prog(f, out + i * outSt, KMOTION.wordOut, inE);
         const h = hl ? prog(f, landed, KMOTION.highlightIn) : 0;
-        const b = (1 - p) * 8 + q * 8;
         return (
           <span
             key={i}
-            style={{
-              display: 'inline-block', position: 'relative', margin: '0 0.1em', whiteSpace: 'nowrap',
-              opacity: Math.min(1, p * 1.4) * (1 - q),
-              transform: `translateY(${((1 - p) * 0.45 - q * 0.35) * size}px)`,
-              filter: b > 0.3 ? `blur(${b.toFixed(2)}px)` : undefined,
-            }}
+            style={{display: 'inline-block', position: 'relative', margin: '0 0.1em', whiteSpace: 'nowrap'}}
           >
             {hl ? (
               <span

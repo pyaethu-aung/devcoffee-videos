@@ -6,15 +6,18 @@
    Rules: docs/style-catalog.md
    ===================================================================== */
 import {loadFont as loadArchivo} from '@remotion/google-fonts/ArchivoBlack';
+import {loadFont as loadArchivoVar} from '@remotion/google-fonts/Archivo';
 import {loadFont as loadInter} from '@remotion/google-fonts/Inter';
 import {loadFont as loadCaveat} from '@remotion/google-fonts/Caveat';
 import {loadFont as loadMono} from '@remotion/google-fonts/JetBrainsMono';
 import {alpha} from '../theme';
 
 /* ---------- fonts ----------
-   display = headlines · ui = small caps labels, panel text · hand = blue handwritten notes · mono = data */
+   display = tags, stamps, bar numbers · headline = the beat's sentence (KFONT.headlineWeight) · ui = small caps labels, panel text · hand = blue handwritten notes · mono = data */
 export const KFONT = {
   display: loadArchivo('normal', {weights: ['400'], subsets: ['latin']}).fontFamily,
+  headline: loadArchivoVar('normal', {weights: ['700', '800'], subsets: ['latin']}).fontFamily,
+  headlineWeight: 700,
   ui: loadInter('normal', {weights: ['500', '600'], subsets: ['latin']}).fontFamily,
   hand: loadCaveat('normal', {weights: ['600', '700'], subsets: ['latin']}).fontFamily,
   mono: loadMono('normal', {weights: ['500', '700'], subsets: ['latin']}).fontFamily,
@@ -71,9 +74,8 @@ export const KTYPE = {
 /* ---------- motion: CALM ----------
    Slower entrances, one element at a time, few camera moves. See "Pacing" in docs/style-guide.md. */
 export const KMOTION = {
-  wordStagger: 4, // frames between headline words
-  wordIn: 16, // frames for one word to land
-  wordOut: 10, // a headline is fully gone wordOut + 4 frames after its `out`: start the next one ≥ 14 frames later
+  headlineIn: 18, // frames for the whole headline sentence to rise in (one piece, not word by word)
+  headlineOut: 12, // a headline is fully gone headlineOut frames after its `out`: start the next one ≥ 12 frames later
   highlightIn: 14, // yellow bar sweep
   enter: 20, // card / object entrance
   exit: 12, // exits are quicker than entrances
