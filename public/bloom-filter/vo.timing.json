@@ -1,0 +1,85 @@
+{
+  "slug": "bloom-filter",
+  "mode": "final",
+  "engine": "openai",
+  "voice": "cedar",
+  "model": "gpt-4o-mini-tts",
+  "fps": 30,
+  "fittedToDev": true,
+  "totalSec": 54.4,
+  "totalFrames": 1632,
+  "beats": [
+    {
+      "n": 1,
+      "text": "You have millions of users. How do you quickly check if a username is taken?",
+      "startSec": 0.25,
+      "endSec": 3.945,
+      "startFrame": 8,
+      "endFrame": 118,
+      "tempo": 1
+    },
+    {
+      "n": 2,
+      "text": "Use a Bloom filter: a small bit array. To add a name, hash it with three different hash functions and set those bits to one.",
+      "startSec": 6.5,
+      "endSec": 13.124,
+      "startFrame": 195,
+      "endFrame": 394,
+      "tempo": 1
+    },
+    {
+      "n": 3,
+      "text": "To check a name, look at the same bits. If at least one bit is zero, it's definitely not there.",
+      "startSec": 15,
+      "endSec": 20.172,
+      "startFrame": 450,
+      "endFrame": 605,
+      "tempo": 1
+    },
+    {
+      "n": 4,
+      "text": "If they're all one, it's probably there. But it could be a false positive.",
+      "startSec": 21.5,
+      "endSec": 25.858,
+      "startFrame": 645,
+      "endFrame": 776,
+      "tempo": 1
+    },
+    {
+      "n": 5,
+      "text": "Tradeoff one: you can't remove a name, since names share bits. A counting Bloom filter can, but uses more memory.",
+      "startSec": 27,
+      "endSec": 33.701,
+      "startFrame": 810,
+      "endFrame": 1011,
+      "tempo": 1
+    },
+    {
+      "n": 6,
+      "text": "Tradeoff two: memory versus errors. Ten bits per name keeps errors around one percent.",
+      "startSec": 36,
+      "endSec": 41.346,
+      "startFrame": 1080,
+      "endFrame": 1240,
+      "tempo": 1
+    },
+    {
+      "n": 7,
+      "text": "Cassandra, HBase and RocksDB use one to skip disk reads. When it says no, it's right.",
+      "startSec": 43.7,
+      "endSec": 49.033,
+      "startFrame": 1311,
+      "endFrame": 1471,
+      "tempo": 1
+    },
+    {
+      "n": 8,
+      "text": "Follow for more system design.",
+      "startSec": 51.4,
+      "endSec": 52.971,
+      "startFrame": 1542,
+      "endFrame": 1589,
+      "tempo": 1
+    }
+  ]
+}

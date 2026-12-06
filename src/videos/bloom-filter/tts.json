@@ -1,0 +1,13 @@
+{
+  "dev": {
+    "rate": 204
+  },
+  "final": {
+    "voice": "cedar",
+    "speed": 1.1,
+    "instructions": "A senior engineer explaining a technical idea to a colleague. Calm, neutral, conversational tone; clear and natural, not salesy or dramatic. Steady, slightly brisk pace."
+  },
+  "holdCheck": {
+    "glideSec": 1.33
+  }
+}
