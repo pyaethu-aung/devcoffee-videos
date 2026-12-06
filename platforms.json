@@ -7,7 +7,9 @@
     "scale 2 = rendered at 2x (4K: 2160x3840 / 3840x2160). Only YouTube benefits: it gives higher-res uploads a",
     "better encode. TikTok and Meta compress anything above 1080p, so they get 1080p.",
     "Safe boxes are approximate (apps change their overlays) - adjust here; nothing else needs to change.",
-    "Platforms with identical settings are rendered once and copied."
+    "Platforms with identical settings are rendered once and copied.",
+    "encode = a small web file shrunk from another render (no app overlays, so it uses the master safe box):",
+    "shortSide in px, CRF, audio bitrate; a poster image and captions are written next to it."
   ],
   "orientations": {
     "portrait": { "width": 1080, "height": 1920, "label": "9:16 vertical (Shorts / Reels / TikTok)" },
@@ -47,6 +49,13 @@
       "scale": 1,
       "portrait": { "safe": { "top": 220, "bottom": 1480, "left": 60, "right": 940 } },
       "landscape": { "safe": { "top": 60, "bottom": 1020, "left": 96, "right": 1824 } }
+    },
+    "web": {
+      "label": "Blog / website (self-hosted <video>)",
+      "scale": 1,
+      "portrait": { "safe": { "top": 120, "bottom": 1640, "left": 60, "right": 960 } },
+      "landscape": { "safe": { "top": 60, "bottom": 1020, "left": 96, "right": 1824 } },
+      "encode": { "shortSide": 720, "crf": 26, "audioKbps": 128 }
     }
   }
 }

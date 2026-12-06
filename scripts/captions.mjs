@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 /*
-  Caption file (.srt) from the voice's timing file: free, no voice or render needed.
+  Caption files from the voice's timing file: free, no voice or render needed.
 
-    npm run captions -- <slug>          → out/<slug>.srt from public/<slug>/vo.timing.json (final voice)
+    npm run captions -- <slug>          → out/<slug>.srt + out/<slug>.vtt from public/<slug>/vo.timing.json (final voice)
     npm run captions -- <slug> --dev    → from vo-dev.timing.json (for checking before the final voice)
+
+  .srt is for uploading to the platforms; .vtt (WebVTT, same cues) is for a <video> on a web page.
 
   The timing file holds each beat's exact spoken text and its start/end time. Each beat is split into
   short cues (one line of at most seven words, breaking at sentence ends and commas first, then into
@@ -95,18 +97,20 @@ timing.beats.forEach((b, i) => {
   });
 });
 
-/* ---------- write SRT ---------- */
-const stamp = (sec) => {
+/* ---------- write SRT + WebVTT (same cues; they differ only in the header and the ms separator) ---------- */
+const stamp = (sec, sep) => {
   const ms = Math.max(0, Math.round(sec * 1000));
   const p = (n, w = 2) => String(n).padStart(w, '0');
-  return `${p(Math.floor(ms / 3600000))}:${p(Math.floor(ms / 60000) % 60)}:${p(Math.floor(ms / 1000) % 60)},${p(ms % 1000, 3)}`;
+  return `${p(Math.floor(ms / 3600000))}:${p(Math.floor(ms / 60000) % 60)}:${p(Math.floor(ms / 1000) % 60)}${sep}${p(ms % 1000, 3)}`;
 };
-const srt = cues.map((c, i) => `${i + 1}\n${stamp(c.start)} --> ${stamp(c.end)}\n${c.text}\n`).join('\n');
+const srt = cues.map((c, i) => `${i + 1}\n${stamp(c.start, ',')} --> ${stamp(c.end, ',')}\n${c.text}\n`).join('\n');
+const vtt = 'WEBVTT\n\n' + cues.map((c) => `${stamp(c.start, '.')} --> ${stamp(c.end, '.')}\n${c.text}\n`).join('\n');
 const outPath = path.join(root, 'out', `${slug}${dev ? '-dev' : ''}.srt`);
 fs.mkdirSync(path.dirname(outPath), {recursive: true});
 fs.writeFileSync(outPath, srt);
+fs.writeFileSync(outPath.replace(/\.srt$/, '.vtt'), vtt);
 
-console.log(`→ ${path.relative(root, outPath)}  (${cues.length} cues from ${path.relative(root, timingPath)}${timing.voice ? ', voice ' + timing.voice : ''})`);
+console.log(`→ ${path.relative(root, outPath)} + .vtt  (${cues.length} cues from ${path.relative(root, timingPath)}${timing.voice ? ', voice ' + timing.voice : ''})`);
 for (const c of cues) console.log(`  ${c.start.toFixed(2).padStart(6)}–${c.end.toFixed(2).padEnd(6)} ${c.text}`);
 if (dev) console.log('\nNote: timed to the dev voice. Run it again without --dev after voice:final.');
-console.log('Upload it with every platform file (they share the same voice track): see docs/platforms.md → Uploading.');
+console.log('Upload the .srt with every platform file (they share the same voice track); the .vtt goes with the web file. See docs/platforms.md.');
