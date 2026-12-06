@@ -63,6 +63,10 @@ At render time each platform file is **shrunk slightly and centred into that pla
 ## Uploading
 
 - Upload each platform's own file **directly**. Never re-upload a video downloaded from TikTok, because its watermark gets reach reduced on the other apps.
+- **Captions:** upload `out/<slug>.srt` (`npm run captions -- <slug>`) with the video. Many people watch with the sound off, and captions also help deaf and hard-of-hearing viewers. Every platform file shares the same voice track, so the one file fits all of them. Captions are not burned into the picture: the on-screen headline already uses the narration's key words, and a second sentence would break the one-sentence rule and sit under the apps' own overlays.
+  - **YouTube:** Subtitles → Add language → Upload file → "With timing", and choose the `.srt`. YouTube also indexes the text.
+  - **Facebook:** add captions in the video's settings and upload the `.srt`. If it rejects the file, rename a copy so the name ends in a locale, e.g. `<slug>.en_US.srt`.
+  - **TikTok and Instagram:** turn on the app's auto-captions and correct them against the `.srt` text where needed.
 - Put "Narration: AI-generated voice" in every description (required by OpenAI's usage policies). Tick a platform's AI or synthetic-content label where it asks.
 - Lengths: about 60 s or less posts as a Short or Reel everywhere. Longer limits differ per platform and change often, so check before publishing longer portrait videos.
 - For YouTube 4K, the 4K playback option appears after YouTube finishes processing, which can take a while after upload.

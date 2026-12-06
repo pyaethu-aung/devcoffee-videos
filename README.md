@@ -53,6 +53,7 @@ Rendering and the paid final voice **refuse to run until the storyboard is appro
 | `npm run voice:final -- <slug>` | Final voice-over with OpenAI TTS → `public/<slug>/vo.wav`, fitted to the dev timing *(needs approval)* |
 | `npm run voice:list` | Lists the English `say` voices installed |
 | `npm run vo-timing -- <slug\|audio>` | Sentence timings of a *recorded* voice-over, found from its silences |
+| `npm run captions -- <slug> [--dev]` | Caption file `out/<slug>.srt` from the voice's timing file: one-line cues timed to the narration, for every platform. Free |
 | `npm run typecheck` | Runs TypeScript checks |
 
 ## Project layout
@@ -76,7 +77,7 @@ src/
   timing.ts              video length + beat frames from the voice's timing file (calculateMetadata)
 platforms.json           orientations, platforms, safe areas, resolutions (4K for YouTube)
 public/<slug>/           vo-dev.wav / vo.wav (+ .timing.json) and any assets for that video
-scripts/                 new-video, storyboard (review/approve gate), render, contact-sheet, tts (dev/final voice), vo-timing
+scripts/                 new-video, storyboard (review/approve gate), render, contact-sheet, tts (dev/final voice), vo-timing, captions
 tts.config.json          voice settings (dev: macOS say · final: OpenAI)
 docs/                    storyboard, style guide, components, workflow, voice-over, platforms
 .claude/skills/make-video/  the Claude Code skill: "Make a video about X"

@@ -56,10 +56,11 @@ You produce one video in one of the house styles: **catalog** (default) or **whi
 
 1. `npm run voice:final -- <slug>`. It needs `OPENAI_API_KEY` in `.env`; if that's missing, tell the user how to add it (`cp .env.example .env`). Check the table for `at max` or `starts +N f` warnings, and fix by shortening a line (needs storyboard re-approval) or widening the beat.
 2. `npm run render -- <slug> --platform all`, which writes `out/<slug>-<platform>.mp4` for YouTube (4K), TikTok, Instagram, Facebook and Threads, all with the same voice. Meta platforms share one render.
-3. Run `npm run sheet -- <slug>-instagram` (the strictest safe area) for a last check, and `ffprobe` the YouTube file (4K, 30 fps, H.264 plus AAC). Don't review all five files; the fit is automatic.
-4. Update `src/videos/<slug>/README.md` (status line) and the videos table in the root `README.md`.
-5. Hand over:
-   - the output files (platform, resolution, size)
+3. `npm run captions -- <slug>`, which writes `out/<slug>.srt` from the final voice's timing (free). Skim the printed cues for awkward line breaks.
+4. Run `npm run sheet -- <slug>-instagram` (the strictest safe area) for a last check, and `ffprobe` the YouTube file (4K, 30 fps, H.264 plus AAC). Don't review all five files; the fit is automatic.
+5. Update `src/videos/<slug>/README.md` (status line) and the videos table in the root `README.md`.
+6. Hand over:
+   - the output files (platform, resolution, size) and the caption file
    - a suggested YouTube title and description, including "Narration: AI-generated voice" (required by OpenAI's usage policies)
    - the sources from the brief
    - anything you'd still improve
