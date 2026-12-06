@@ -24,7 +24,7 @@ if (!sb) {
   process.exit(1);
 }
 
-const MAX_WPS = 2.7; // spoken words per second of beat
+const MAX_WPS = 3; // spoken words per second of beat; the 1 s hold after each line is checked by voice:dev
 const MAX_SCREEN_WORDS = 7; // words in one on-screen sentence
 
 /* ---------- checks ---------- */

@@ -1,5 +1,5 @@
 {
-  "pauseSec": 0.8,
+  "pauseSec": 1.0,
   "leadInSec": 0.25,
   "tailSec": 1.0,
   "loudnessLUFS": -14,

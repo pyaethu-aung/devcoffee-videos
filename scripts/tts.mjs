@@ -269,6 +269,24 @@ timing.beats.forEach((b, i) => {
   }
   console.log(`  ${String(b.n).padStart(2)}    ${String(b.startFrame).padStart(5)} → ${String(b.endFrame).padEnd(5)}      ${b.startSec.toFixed(2).padStart(6)}–${b.endSec.toFixed(2).padEnd(6)}   ${note}`);
 });
+/* ---------- hold check ----------
+   Viewers need a moment of stillness after a beat's narration before the picture changes. A beat whose
+   storyboard Camera line ends with a move (glide / move / whip) loses its area `glideSec` before the next
+   beat starts, so its narration must end `minHoldSec` before that. */
+// defaults: 1 s of stillness; glide = catalog KMOTION.camMove (45 f). Override per video in tts.json → holdCheck
+const HOLD = {minHoldSec: 1.0, glideSec: 1.5, ...(cfg.holdCheck ?? {})};
+const holdWarnings = [];
+timing.beats.forEach((b, i) => {
+  const next = timing.beats[i + 1]?.startSec ?? timing.totalSec;
+  const cam = (sb?.beats.find((x) => x.n === b.n)?.camera ?? []).join(' ');
+  const moves = !!timing.beats[i + 1] && /glide|move|whip/i.test(cam);
+  const change = next - (moves ? HOLD.glideSec : 0);
+  const hold = change - b.endSec;
+  if (hold < HOLD.minHoldSec - 1 / 60) // half-frame tolerance, so rounding never warns
+    holdWarnings.push(`  ⚠ beat ${b.n}: narration ends ${hold.toFixed(1)} s before the ${moves ? 'camera moves away' : 'next beat'} (want ≥ ${HOLD.minHoldSec} s) — lengthen the beat or shorten the line`);
+});
+if (holdWarnings.length) console.log(`\nHold check (calm pacing):\n${holdWarnings.join('\n')}`);
+else console.log('\nHold check: every beat holds ≥ ' + HOLD.minHoldSec + ' s after its narration.');
 console.log(`\nVideo length: ${fr(total)} frames — applied automatically (unless the video sets a fixed durationInFrames).`);
 if (mode === 'dev') console.log(`Next: time each beat's at/out + camera keys to the start frames above, then npm run draft -- ${slug}`);
 else console.log(`Next: npm run render -- ${slug}   (uses public/${slug}/vo.wav)`);
