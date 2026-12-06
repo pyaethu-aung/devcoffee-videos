@@ -1,6 +1,6 @@
 # Style: "Catalog" (default)
 
-Clean white grid paper, heavy display headlines, crisp cards with soft shadows and rounded tiles that fill with colour. It reads like a well-designed product page explaining one idea. The rules shared by every style, including **pacing**, are in [style-guide.md](style-guide.md). Components are in [components.md](components.md#catalog-style-default), and all values are in `src/style/catalog/tokens.ts`.
+Clean white grid paper, bold display headlines, crisp cards with soft shadows and rounded tiles that fill with colour. It reads like a well-designed product page explaining one idea. The rules shared by every style, including **pacing**, are in [style-guide.md](style-guide.md). Components are in [components.md](components.md#catalog-style-default), and all values are in `src/style/catalog/tokens.ts`.
 
 Inspired by the "white catalog" explainer of [Bang Motion](https://github.com/bangtutorial/bang-motion) (MIT).
 
@@ -12,8 +12,8 @@ Inspired by the "white catalog" explainer of [Bang Motion](https://github.com/ba
 ## Type
 | Role | Component | Font | Token |
 |---|---|---|---|
-| The sentence of the beat | `<Headline>` | Archivo Black | `KTYPE.headline` (100) |
-| Closing line | `<Headline size={KTYPE.hero}>` | Archivo Black | `KTYPE.hero` (124) |
+| The sentence of the beat | `<Headline>` | Archivo Bold 700 (`KFONT.headline`, `KFONT.headlineWeight`) | `KTYPE.headline` (100) |
+| Closing line | `<Headline size={KTYPE.hero}>` | Archivo Bold 700 | `KTYPE.hero` (124) |
 | Name of a thing | `<Label>` | Inter 500, spaced capitals | `KTYPE.label` (34) |
 | Aside, annotation | `<Hand>` | Caveat 600, blue | `KTYPE.hand` (62) |
 | Data: keys, ids, bits, numbers | `<Card value>`, `<Tile>`, `<Lens>`, `<Tag kind="block">` | JetBrains Mono | `KTYPE.value` (88) / `KTYPE.tileDigit` (68) |

@@ -6,15 +6,18 @@
    Rules: docs/style-catalog.md
    ===================================================================== */
 import {loadFont as loadArchivo} from '@remotion/google-fonts/ArchivoBlack';
+import {loadFont as loadArchivoVar} from '@remotion/google-fonts/Archivo';
 import {loadFont as loadInter} from '@remotion/google-fonts/Inter';
 import {loadFont as loadCaveat} from '@remotion/google-fonts/Caveat';
 import {loadFont as loadMono} from '@remotion/google-fonts/JetBrainsMono';
 import {alpha} from '../theme';
 
 /* ---------- fonts ----------
-   display = headlines · ui = small caps labels, panel text · hand = blue handwritten notes · mono = data */
+   display = tags, stamps, bar numbers · headline = the beat's sentence (KFONT.headlineWeight) · ui = small caps labels, panel text · hand = blue handwritten notes · mono = data */
 export const KFONT = {
   display: loadArchivo('normal', {weights: ['400'], subsets: ['latin']}).fontFamily,
+  headline: loadArchivoVar('normal', {weights: ['700', '800'], subsets: ['latin']}).fontFamily,
+  headlineWeight: 700,
   ui: loadInter('normal', {weights: ['500', '600'], subsets: ['latin']}).fontFamily,
   hand: loadCaveat('normal', {weights: ['600', '700'], subsets: ['latin']}).fontFamily,
   mono: loadMono('normal', {weights: ['500', '700'], subsets: ['latin']}).fontFamily,

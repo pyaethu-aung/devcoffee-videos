@@ -26,7 +26,7 @@ export const Headline: React.FC<{
     <div
       style={{
         position: 'absolute', left: x, top: y, width: w ?? width - 2 * x, textAlign: align,
-        fontFamily: KFONT.display, fontSize: size, lineHeight: 1.06, letterSpacing: '-0.01em', color,
+        fontFamily: KFONT.headline, fontWeight: KFONT.headlineWeight, fontSize: size, lineHeight: 1.06, letterSpacing: '-0.01em', color,
         opacity: Math.min(1, p * 1.4) * (1 - q),
         transform: `translateY(${((1 - p) * 0.45 - q * 0.35) * size}px)`,
         filter: b > 0.3 ? `blur(${b.toFixed(2)}px)` : undefined,
