@@ -1,0 +1,52 @@
+{
+  "_comment": [
+    "Where each video is published, and how its file is made. Read by src/ (safe-area fit) and scripts/render.mjs.",
+    "Videos are authored ONCE against the master safe box of their orientation; every platform file is derived",
+    "automatically by shrinking/shifting the picture into that platform's safe box (no scene changes, same voice).",
+    "Coordinates are logical px on the authoring canvas (portrait 1080x1920, landscape 1920x1080).",
+    "scale 2 = rendered at 2x (4K: 2160x3840 / 3840x2160). Only YouTube benefits: it gives higher-res uploads a",
+    "better encode. TikTok and Meta compress anything above 1080p, so they get 1080p.",
+    "Safe boxes are approximate (apps change their overlays) - adjust here; nothing else needs to change.",
+    "Platforms with identical settings are rendered once and copied."
+  ],
+  "orientations": {
+    "portrait": { "width": 1080, "height": 1920, "label": "9:16 vertical (Shorts / Reels / TikTok)" },
+    "landscape": { "width": 1920, "height": 1080, "label": "16:9 horizontal (regular videos)" }
+  },
+  "master": {
+    "portrait": { "safe": { "top": 120, "bottom": 1640, "left": 60, "right": 960 } },
+    "landscape": { "safe": { "top": 60, "bottom": 1020, "left": 96, "right": 1824 } }
+  },
+  "platforms": {
+    "youtube": {
+      "label": "YouTube (Shorts / regular video)",
+      "scale": 2,
+      "portrait": { "safe": { "top": 120, "bottom": 1640, "left": 60, "right": 960 } },
+      "landscape": { "safe": { "top": 60, "bottom": 1020, "left": 96, "right": 1824 } }
+    },
+    "tiktok": {
+      "label": "TikTok",
+      "scale": 1,
+      "portrait": { "safe": { "top": 200, "bottom": 1520, "left": 60, "right": 930 } },
+      "landscape": { "safe": { "top": 80, "bottom": 900, "left": 96, "right": 1824 } }
+    },
+    "instagram": {
+      "label": "Instagram Reels / video",
+      "scale": 1,
+      "portrait": { "safe": { "top": 220, "bottom": 1480, "left": 60, "right": 940 } },
+      "landscape": { "safe": { "top": 60, "bottom": 1020, "left": 96, "right": 1824 } }
+    },
+    "facebook": {
+      "label": "Facebook Reels / video",
+      "scale": 1,
+      "portrait": { "safe": { "top": 220, "bottom": 1480, "left": 60, "right": 940 } },
+      "landscape": { "safe": { "top": 60, "bottom": 1020, "left": 96, "right": 1824 } }
+    },
+    "threads": {
+      "label": "Threads video",
+      "scale": 1,
+      "portrait": { "safe": { "top": 220, "bottom": 1480, "left": 60, "right": 940 } },
+      "landscape": { "safe": { "top": 60, "bottom": 1020, "left": 96, "right": 1824 } }
+    }
+  }
+}
