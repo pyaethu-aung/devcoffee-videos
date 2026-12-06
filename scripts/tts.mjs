@@ -19,6 +19,7 @@
   Options:
     --voice <name>   override voice           --rate <wpm>       say only
     --model <id>     OpenAI model             --no-fit           final: lay clips out freely
+    --speed <n>      OpenAI speed (0.25–4)
     --only <n,n>     regenerate only these beats (others come from cache)
     --list-voices    list installed English `say` voices
   Settings: tts.config.json (project) merged with src/videos/<slug>/tts.json (optional, per video).
@@ -37,7 +38,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const has = (n) => args.includes(n);
 const val = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : undefined);
-const VALUE_FLAGS = ['--voice', '--rate', '--model', '--only'];
+const VALUE_FLAGS = ['--voice', '--rate', '--model', '--speed', '--only'];
 const positional = args.filter((a, i) => !a.startsWith('--') && !VALUE_FLAGS.includes(args[i - 1]));
 
 const die = (msg) => {
@@ -68,6 +69,7 @@ const eng = {...cfg[mode]};
 if (val('--voice')) eng.voice = val('--voice');
 if (val('--rate')) eng.rate = Number(val('--rate'));
 if (val('--model')) eng.model = val('--model');
+if (val('--speed')) eng.speed = Number(val('--speed'));
 if (has('--no-fit')) eng.fit = false;
 const only = val('--only') ? new Set(val('--only').split(',').map(Number)) : null;
 
