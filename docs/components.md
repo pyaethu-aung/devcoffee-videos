@@ -1,6 +1,6 @@
 # Components and helpers
 
-Everything here is exported from `src/style`. Inside a video, import it like this:
+Everything here is exported from `src/style`. There are two families: **catalog** (the default; see [the catalog section](#catalog-style-default)) and **whiteboard** (the rest of this page). A video uses one family's shell and objects; the camera, timing and motion helpers are shared. Inside a video, import it like this:
 
 ```ts
 import {Say, Note, Box, Arrow, C, TYPE, prog, life} from '../../../style'; // from src/videos/<slug>/scenes/
@@ -27,7 +27,7 @@ A transparent SVG the size of the whole world. Put SVG components inside it. Use
 - Returns `{at(f), transform(f), blur(f)}`. Only `WhiteboardVideo` needs the last two.
 
 ### Voice timing: `useBeat(n, fallback)`, `useVoiceTiming()`
-`useBeat(3, {start: sec(15), end: sec(22)})` returns `{start, end, fromVoice}` in frames for storyboard beat 3 of the current voice (from `npm run voice:dev`/`voice:final`). Until a voice exists it returns the fallback. Time a scene relative to it, e.g. `<Say at={s} …/>` or `<Arrow at={s + 20} …/>`, so it moves when the voice changes. `useVoiceTiming()` returns the whole timing file, or `null`. Both work inside `<WhiteboardVideo timing={timing}>`. Camera keys are built outside scenes, so compute them from `props.timing` (see `beatStart` in `src/videos/_template/index.tsx`).
+`useBeat(3, {start: sec(15), end: sec(22)})` returns `{start, end, fromVoice}` in frames for storyboard beat 3 of the current voice (from `npm run voice:dev`/`voice:final`). Until a voice exists it returns the fallback. Time a scene relative to it, e.g. `<Say at={s} …/>` or `<Arrow at={s + 20} …/>`, so it moves when the voice changes. `useVoiceTiming()` returns the whole timing file, or `null`. Both work inside `<CatalogVideo {...props}>` and `<WhiteboardVideo {...props}>`. Camera keys are built outside scenes, so compute them from `props.timing` (see `beatStart` in `src/videos/_template/index.tsx`).
 
 ## Text (HTML)
 
@@ -71,8 +71,36 @@ A transparent SVG the size of the whole world. Put SVG components inside it. Use
 
 ## Tokens (`theme.ts`)
 
-`FORMAT/W/H/FPS`, `FONT`, `C`, `alpha()`, `TINT`, `TYPE`, `STROKE`, `SKETCH`, `MOTION`, `BOARD` and `SAFE` are documented in [style-guide.md](style-guide.md).
+`FORMAT/W/H/FPS`, `FONT`, `C`, `alpha()`, `TINT`, `TYPE`, `STROKE`, `SKETCH`, `MOTION`, `BOARD` and `SAFE` are documented in [style-whiteboard.md](style-whiteboard.md). Catalog tokens (`K`, `KSURF`, `KFONT`, `KTYPE`, `KMOTION`) are in [style-catalog.md](style-catalog.md).
 
 ## Promoting a component
 
 If a video builds something that a second topic would want (a hash ring, a queue, a load balancer, a B-tree node), move it into `src/style/components/`. Then export it from `src/style/index.ts`, add a row here, and make the original video import it. Anything that only one video uses stays in that video's `scenes/` folder.
+
+## Catalog style (default)
+
+Source: `src/style/catalog/`. All HTML, placed straight in the scene fragment (no `<Layer>`), in world pixels. Every object takes `at` (starts entering) and optional `out` (starts leaving; leave it off and let the camera glide away instead). Entrances come from `appear(f, at, out, from, exitTo)`: slide `KMOTION.travel` px in from a side with a short blur, hold still, leave quickly.
+
+### `<CatalogVideo {...props} camera worldHeight worldWidth?>`
+The shell: white grid paper (moves with the camera), two soft glows drifting slowly in screen space, the camera with a light motion blur, the platform safe-area fit and the voice-over. Spread the video's props into it, like `WhiteboardVideo`.
+
+### Text
+| Component | What | Notes |
+|---|---|---|
+| `<Headline text at out? x? y w? size? align?>` | the one sentence on screen, heavy display type | `x` = left edge (default 80), `align` left/right/center; one `*word*` gets a yellow bar. `size={KTYPE.hero}` for the closing line |
+| `<Label text at out? x y align?>` | small spaced capitals naming a thing ("DATABASE LOOKUP") | Inter 500, `KTYPE.label` |
+| `<Hand text at out? x y>` | blue handwritten aside that writes on | Caveat, `KTYPE.hand` |
+
+### Objects
+| Component | What | Notes |
+|---|---|---|
+| `<Card label? value? x y w? from? exitTo? tilt?>` | white card with soft shadow: small caps label over a big mono value | `x` = centre, `y` = top, `w` = minimum width (grows to fit). Children allowed, e.g. a `<Tag>` |
+| `<Tag text x y kind? rotate?>` | verdict: `stamp` (red outline, tilted), `block` (black, mono), `yellow` | settles from 1.4× |
+| `<Tile x y size? index? show fill ringP ring? nudge?>` | one rounded slot of an array/grid | driven by 0–1 values derived from an event list; `fill` turns grey "0" into solid blue "1" |
+| `tileGrid(i, {cols, x0, y0, size, gap})` | top-left of tile i in a grid | |
+| `<Lens x y label size? active?>` | dashed circle with a short mono label (hash function, step, node) | `x, y` = centre |
+| `<Bar x y w to from? dur? grow? format? kind?>` | bar that grows while its number counts (latency, size, cost) | number rides inside the fill |
+| `<Panel x y w title?>` + `<PanelRow at mark text color?>` | document panel with marked rows (pros/cons, steps) | rows appear one at a time |
+| `<DbIcon x y size?>` | clean line-drawn database | centre-anchored |
+| `<Line x1 y1 x2 y2 at dur? color? head? dashed?>` | straight connector that draws itself | |
+| `<Dot x1 y1 x2 y2 at dur?>` | a dot travelling along a path (hash, request, packet) | |

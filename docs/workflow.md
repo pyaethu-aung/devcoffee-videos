@@ -10,7 +10,7 @@ These are the steps from a topic to a finished MP4. The starter (`src/videos/_te
 npm run new -- consistent-hashing "Consistent hashing" --seconds 45
 ```
 
-Add `--landscape` for a 16:9 regular video (the default is portrait 9:16). `--seconds` is optional (default 45). It only sets the length target and the length used before a voice exists. After that, the length follows the voice.
+Add `--landscape` for a 16:9 regular video (the default is portrait 9:16), and `--style whiteboard` for the hand-drawn style (the default is catalog). `--seconds` is optional (default 45). It only sets the length target and the length used before a voice exists. After that, the length follows the voice.
 
 This creates `src/videos/consistent-hashing/` from the starter template (including a `storyboard.md` to fill in) and creates `public/consistent-hashing/` for its audio. The slug becomes the composition id and the name of the output file.
 
@@ -29,7 +29,7 @@ A system-design Short follows this outline:
 | Tradeoff | 6–10 s | What you trade for what, ideally as a dial, seesaw or number pair |
 | Real world | 3–5 s | Where it's used, plus a closing line that echoes the hook |
 
-Narration: at most about 2.7 words per second of beat. Write numbers out as words, and spell names the way they're pronounced. Plan the **world map** (zones stacked down the board, about 1900 px each) in the brief.
+Narration: at most about 3 words per second of beat, with the picture holding 1 s after each line, so viewers have time to look at each change. Write numbers out as words, and spell names the way they're pronounced. Plan the **world map** (areas of about one screen each) in the brief, and keep to the pacing rules in `style-guide.md` §2: the camera holds during a beat and makes at most one move.
 
 ```bash
 npm run storyboard -- <slug>             # print the text storyboard + checks; iterate on the file
@@ -44,8 +44,8 @@ npm run storyboard -- <slug> --approve   # lock it in
 - Make one scene component per zone (or per group of zones), under `scenes/`. Each one returns `null` outside its frame range, plus a few frames of margin.
 - Lay a scene out like this: `<Layer>` with the SVG drawing, then the HTML text (`Say`, `Note`, `Stamp`, `Chip`).
 - Keep constants for the layout at the top of the scene (`ROW_Y`, `SLOT_Y`, `cx(i)`…), so a later re-time or re-layout only touches numbers.
-- Write state that changes over time as an **event list** and derive it from the frame number (pattern in `style-guide.md` §3).
-- Add camera keys in `index.tsx`: a settled shot when a beat begins, small looks toward each new element, a punch-in for the key detail, and a whip to the next zone.
+- Write state that changes over time as an **event list** and derive it from the frame number (pattern in `style-guide.md` §1).
+- Add camera keys in `index.tsx`: hold on each area while its beat plays, then ONE gentle move to the next area as the beat ends (catalog: `KMOTION.camMove`). No small looks or idle zooms; see the pacing rules in `style-guide.md` §2.
 - Use only `src/style` tokens and components. If something is missing, add it to the style (see `components.md`, "Promoting a component").
 
 Preview while you build:
@@ -68,7 +68,8 @@ Check the sheet for:
 - [ ] anything that must be read sitting below y 1640 or right of x 960 on screen (where the Shorts UI is)
 - [ ] large empty areas (reframe the camera or move elements closer together)
 - [ ] two sentences visible at once
-- [ ] a frame that is just empty board (add a link arrow, or shorten the whip)
+- [ ] a frame that is just empty board (start the next headline before the camera lands; whiteboard: add a link arrow)
+- [ ] more than one thing moving at once, or the camera moving during a beat (too busy)
 - [ ] text blurred by a slow camera move that should be crisp
 
 ## 5. Voice-over and timing
