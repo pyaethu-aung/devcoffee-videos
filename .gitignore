@@ -1,0 +1,9 @@
+node_modules
+out
+.tts-cache
+.env
+.DS_Store
+
+# work in progress, not published yet
+src/videos/bloom-filter/
+public/bloom-filter/

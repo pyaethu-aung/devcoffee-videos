@@ -1,0 +1,32 @@
+{
+  "name": "devcoffee-videos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Whiteboard-style system-design YouTube Shorts, built with Remotion",
+  "scripts": {
+    "dev": "remotion studio",
+    "new": "node scripts/new-video.mjs",
+    "storyboard": "node scripts/storyboard.mjs",
+    "render": "node scripts/render.mjs",
+    "draft": "node scripts/render.mjs --draft",
+    "sheet": "node scripts/contact-sheet.mjs",
+    "voice:dev": "node scripts/tts.mjs --dev",
+    "voice:final": "node scripts/tts.mjs --final",
+    "voice:list": "node scripts/tts.mjs --list-voices",
+    "vo-timing": "node scripts/vo-timing.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.548",
+    "@remotion/google-fonts": "4.0.548",
+    "@remotion/noise": "4.0.548",
+    "@remotion/paths": "4.0.548",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "typescript": "^5.6.0"
+  }
+}
