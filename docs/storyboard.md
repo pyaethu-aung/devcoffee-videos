@@ -64,7 +64,8 @@ Rules the parser relies on:
 | Check | Level |
 |---|---|
 | Beat without a narration line, end time before start time, `TODO` left in the file | error (blocks approval) |
-| Narration faster than 2.7 words/s for its beat | warning |
+| Narration faster than 3 words/s for its beat | warning |
+| A `*highlighted*` word that isn't spoken in that beat's narration (the screen should use the voice's own key words) | warning |
 | On-screen sentence over 7 words, or more than one `*highlight*` in it | warning |
 | Gaps or overlaps between beats, total far from the length target | warning |
 | Beat without `Draw` or `Camera`, empty topic or key takeaway | warning |

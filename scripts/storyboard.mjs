@@ -24,13 +24,17 @@ if (!sb) {
   process.exit(1);
 }
 
-const MAX_WPS = 2.7; // spoken words per second of beat
+const MAX_WPS = 3; // spoken words per second of beat; the 1 s hold after each line is checked by voice:dev
 const MAX_SCREEN_WORDS = 7; // words in one on-screen sentence
 
 /* ---------- checks ---------- */
 const warnings = [];
 const errors = [];
 const words = (s) => s.split(/\s+/).filter(Boolean).length;
+// lowercase words without punctuation; digits as spoken words, so *1* matches "one"
+const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const norm = (t) => t.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9' ]+/g, ' ')
+  .split(/\s+/).filter(Boolean).map((w) => (/^\d+$/.test(w) && +w <= 10 ? NUM[+w] : w)).join(' ');
 if (!sb.beats.length) errors.push('No beats. Use headings like "### 1 · Hook (0–5 s)".');
 sb.beats.forEach((b, i) => {
   const tag = `beat ${b.n}`;
@@ -46,6 +50,11 @@ sb.beats.forEach((b, i) => {
   b.screen.forEach((s) => {
     if (words(s.replace(/[*]/g, '')) > MAX_SCREEN_WORDS) warnings.push(`${tag}: on-screen sentence "${s}" is over ${MAX_SCREEN_WORDS} words`);
     if ((s.match(/\*[^*]+\*/g) ?? []).length > 1) warnings.push(`${tag}: more than one *highlighted* word in "${s}"`);
+    // the highlighted word must be heard in this beat, so screen and voice use the same key words
+    for (const m of s.match(/\*([^*]+)\*/g) ?? []) {
+      const hl = norm(m.replace(/\*/g, ''));
+      if (hl && !` ${norm(vo)} `.includes(` ${hl} `)) warnings.push(`${tag}: highlighted "${m.replace(/\*/g, '')}" isn't spoken in this beat's VO — use the narration's own key word`);
+    }
   });
   if (!b.draw.length) warnings.push(`${tag}: nothing to draw`);
   if (!b.camera.length) warnings.push(`${tag}: no camera note`);

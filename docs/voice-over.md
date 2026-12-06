@@ -12,7 +12,7 @@ Both files sit side by side. Drafts use the dev voice and the final render uses 
 ## How it works
 
 1. **One storyboard beat = one audio clip.** Its `VO` lines are joined, and `*emphasis*` and backticks are removed before the text is spoken. (Older videos with a numbered `vo-script.md` still work.)
-2. The clips are trimmed of silence at both ends and joined with a fixed pause (`pauseSec`, 0.8 s). The whole track is then normalised for loudness (`loudnessLUFS`, aiming for about −14 LUFS, YouTube's level; a track with lots of pauses measures around −15).
+2. The clips are trimmed of silence at both ends and placed in order: each beat starts at **its storyboard time**, or later if the previous clip (plus a `pauseSec` 1.0 s pause) is still running, and the track is at least as long as the storyboard. So the storyboard's beat lengths are the minimum time the visuals get (calm pacing); a long line can only push things later. The whole track is then normalised for loudness (`loudnessLUFS`, aiming for about −14 LUFS, YouTube's level; a track with lots of pauses measures around −15).
 3. Because the script builds the track itself, **the timing file holds the exact start and end frame of every beat**, so there's nothing to detect:
 
 ```json
@@ -20,6 +20,12 @@ Both files sit side by side. Drafts use the dev voice and the final render uses 
 ```
 
 The command also prints a table of beats with their start and end frames.
+
+After the table comes a **hold check**: every beat's narration must end at least 1 s before the picture changes. If the beat's storyboard Camera line ends with a move (glide, move or whip), the picture changes when the camera starts leaving, which is the glide length before the next beat; otherwise it changes when the next beat starts. A warning means: lengthen the beat or shorten the line. Defaults are a 1 s hold and a 1.5 s glide (catalog `KMOTION.camMove`); a video whose glide differs sets it in its `tts.json`:
+
+```json
+{ "holdCheck": { "glideSec": 1.33, "minHoldSec": 1.0 } }
+```
 
 4. **The final voice fits into the dev timing** (`final.fit: true`). Each OpenAI clip starts on the same frame as its beat in the dev voice:
    - if it's shorter, the rest of the slot is silence;
@@ -64,18 +70,18 @@ A recorded human voice also works: save it as `public/<slug>/vo.wav`, and use `n
 
 ```jsonc
 {
-  "pauseSec": 0.8,          // silence between beats (free layout / dev)
+  "pauseSec": 1.0,          // minimum silence between beats
   "leadInSec": 0.25,        // silence before the first beat
   "tailSec": 1.0,           // silence after the last beat
   "loudnessLUFS": -14,
   "dev":   { "engine": "say", "voice": "Samantha", "rate": 185 },
-  "final": { "engine": "openai", "model": "gpt-4o-mini-tts", "voice": "ash",
+  "final": { "engine": "openai", "model": "gpt-4o-mini-tts", "voice": "cedar",
              "instructions": "…delivery style…", "fit": true, "maxTempo": 1.15 }
 }
 ```
 
 - **Per-video overrides:** create `src/videos/<slug>/tts.json` with only the keys you want to change, e.g. `{"final": {"voice": "coral"}}`.
-- **One-off flags:** `--voice <name>`, `--rate <wpm>` (say), `--model <id>`, `--no-fit`, and `--only 3,5`, which regenerates just those beats and ignores the cache for them.
+- **One-off flags:** `--voice <name>`, `--rate <wpm>` (say), `--model <id>`, `--speed <n>` (OpenAI), `--no-fit`, and `--only 3,5`, which regenerates just those beats and ignores the cache for them.
 
 ### Dev voice (macOS `say`)
 - `npm run voice:list` lists the English voices installed.
@@ -85,7 +91,8 @@ A recorded human voice also works: save it as `public/<slug>/vo.wav`, and use `n
 ### Final voice (OpenAI TTS)
 - Put the API key in `.env` (git-ignored): `OPENAI_API_KEY=sk-...`, or export it in your shell. `OPENAI_BASE_URL` is optional.
 - `model`: `gpt-4o-mini-tts` follows the `instructions` (tone, pace, emphasis). `tts-1` / `tts-1-hd` ignore instructions.
-- `voice`: e.g. `alloy`, `ash`, `ballad`, `coral`, `echo`, `fable`, `nova`, `onyx`, `sage`, `shimmer`, `verse`. Listen to a few with `--only 1 --voice <name>` before committing to one.
+- `voice`: **`cedar`** by default (a calm male voice; OpenAI recommends `cedar` and `marin` for the best quality). Others: `alloy`, `ash`, `ballad`, `coral`, `echo`, `fable`, `marin`, `nova`, `onyx`, `sage`, `shimmer`, `verse`. Change it for every video in `tts.config.json` → `final.voice`, for one video in its `tts.json` (`{"final": {"voice": "marin"}}`), or for one run with `--voice <name>`. Listen to a few with `--only 1 --voice <name>` before choosing.
+- `speed`: optional, 0.25–4 (e.g. `1.1` for a slightly brisker read); sent to OpenAI and part of the cache key.
 - Only the narration text of each paragraph is sent to OpenAI.
 - **Disclosure:** OpenAI's usage policies require telling listeners the voice is AI-generated. Add a line to the video description (e.g. "Narration: AI-generated voice"), and tick YouTube's "altered or synthetic content" box if it applies.
 

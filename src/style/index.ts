@@ -11,3 +11,4 @@ export * from './components/Board';
 export * from './components/WhiteboardVideo';
 export * from './voice';
 export * from './format';
+export * from './catalog';

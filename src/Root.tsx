@@ -1,7 +1,7 @@
 import React from 'react';
 import {Composition, Folder} from 'remotion';
 import {FPS, canvasOf} from './style';
-import {TEMPLATE, VIDEOS} from './videos';
+import {TEMPLATES, VIDEOS} from './videos';
 import type {VideoDef} from './videos/types';
 import {defaultVoice, metadataFor} from './timing';
 
@@ -25,6 +25,6 @@ const comp = (v: VideoDef) => {
 export const RemotionRoot: React.FC = () => (
   <>
     <Folder name="videos">{VIDEOS.map(comp)}</Folder>
-    <Folder name="examples">{comp(TEMPLATE)}</Folder>
+    <Folder name="examples">{TEMPLATES.map(comp)}</Folder>
   </>
 );

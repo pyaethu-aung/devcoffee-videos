@@ -1,6 +1,9 @@
 # System-design Shorts
 
-These are whiteboard-style videos that explain system-design ideas, made in code with [Remotion](https://www.remotion.dev). Every video shares one visual style, defined once in `src/style/`.
+These are short videos that explain system-design ideas, made in code with [Remotion](https://www.remotion.dev). Every video uses one of two house styles, defined once in `src/style/`:
+
+- **catalog** (default): clean white grid paper, heavy headlines, crisp cards and tiles that fill with colour, with calm pacing. Inspired by [Bang Motion](https://github.com/bangtutorial/bang-motion)'s white catalog explainer (MIT).
+- **whiteboard**: dry-erase marker on a board, hand-drawn lines (`--style whiteboard`).
 
 **Make once, publish everywhere:** each video is written, voiced and reviewed once. One command then renders a file for each platform: **YouTube (4K), TikTok, Instagram, Facebook and Threads**, each fitted to that app's safe area. Videos are **portrait** 9:16 (Shorts/Reels, the default) or **landscape** 16:9 (regular videos). See [docs/platforms.md](docs/platforms.md).
 
@@ -41,7 +44,7 @@ Rendering and the paid final voice **refuse to run until the storyboard is appro
 | Command | What it does |
 |---|---|
 | `npm run dev` | Opens Remotion Studio |
-| `npm run new -- <slug> ["Title"] [--seconds N] [--landscape]` | Copies the starter into `src/videos/<slug>/` and creates `public/<slug>/`. Portrait by default; `--landscape` for 16:9. `--seconds` is optional; the length follows the voice once it exists |
+| `npm run new -- <slug> ["Title"] [--seconds N] [--landscape] [--style whiteboard]` | Copies the starter (catalog by default) into `src/videos/<slug>/` and creates `public/<slug>/`. Portrait by default; `--landscape` for 16:9. `--seconds` is optional; the length follows the voice once it exists |
 | `npm run storyboard -- <slug> [--approve\|--unapprove]` | Prints the text storyboard with checks (pace, text length, TODOs, OpenAI characters); `--approve` locks it |
 | `npm run draft -- <slug>` | Half-resolution render to `out/<slug>-draft.mp4` *(needs an approved storyboard)* |
 | `npm run render -- <slug> [--platform all\|youtube,tiktok,…]` | Master to `out/<slug>.mp4`, or one file per platform to `out/<slug>-<platform>.mp4` (YouTube in 4K). Uses `public/<slug>/vo.*` automatically *(needs approval)* |
@@ -50,6 +53,7 @@ Rendering and the paid final voice **refuse to run until the storyboard is appro
 | `npm run voice:final -- <slug>` | Final voice-over with OpenAI TTS → `public/<slug>/vo.wav`, fitted to the dev timing *(needs approval)* |
 | `npm run voice:list` | Lists the English `say` voices installed |
 | `npm run vo-timing -- <slug\|audio>` | Sentence timings of a *recorded* voice-over, found from its silences |
+| `npm run captions -- <slug> [--dev]` | Caption file `out/<slug>.srt` from the voice's timing file: one-line cues timed to the narration, for every platform. Free |
 | `npm run typecheck` | Runs TypeScript checks |
 
 ## Project layout
@@ -66,13 +70,14 @@ src/
   videos/
     index.ts             registry: every src/videos/<slug>/ is discovered automatically
     types.ts             VideoDef / VideoProps
-    _template/           starter copied by `npm run new` (shown in Studio under "examples")
+    _template/           catalog starter copied by `npm run new` (shown in Studio under "examples")
+    _template-whiteboard/ whiteboard starter (`npm run new -- <slug> --style whiteboard`)
     <slug>/              storyboard.md (beats, VO, approval) · index.tsx (camera) · scenes/
   Root.tsx               registers every video as a composition
   timing.ts              video length + beat frames from the voice's timing file (calculateMetadata)
 platforms.json           orientations, platforms, safe areas, resolutions (4K for YouTube)
 public/<slug>/           vo-dev.wav / vo.wav (+ .timing.json) and any assets for that video
-scripts/                 new-video, storyboard (review/approve gate), render, contact-sheet, tts (dev/final voice), vo-timing
+scripts/                 new-video, storyboard (review/approve gate), render, contact-sheet, tts (dev/final voice), vo-timing, captions
 tts.config.json          voice settings (dev: macOS say · final: OpenAI)
 docs/                    storyboard, style guide, components, workflow, voice-over, platforms
 .claude/skills/make-video/  the Claude Code skill: "Make a video about X"
@@ -81,7 +86,7 @@ out/                     renders (git-ignored)
 
 ## Change the style
 
-All look-and-feel values are in **`src/style/theme.ts`**: palette, fonts, type sizes, stroke widths, wobble, motion blur, board texture and grain. Change a value and every video uses it on its next render. The rules for using the style are in **[docs/style-guide.md](docs/style-guide.md)**, and the API is in **[docs/components.md](docs/components.md)**.
+All look-and-feel values live in the style's tokens: **`src/style/catalog/tokens.ts`** (catalog) and **`src/style/theme.ts`** (whiteboard). Change a value and every video in that style uses it on its next render. The rules every video follows, including **pacing**, are in **[docs/style-guide.md](docs/style-guide.md)**; each style's look is in [docs/style-catalog.md](docs/style-catalog.md) and [docs/style-whiteboard.md](docs/style-whiteboard.md); the API is in **[docs/components.md](docs/components.md)**.
 
 ## Voice-over
 

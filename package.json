@@ -14,6 +14,7 @@
     "voice:final": "node scripts/tts.mjs --final",
     "voice:list": "node scripts/tts.mjs --list-voices",
     "vo-timing": "node scripts/vo-timing.mjs",
+    "captions": "node scripts/captions.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

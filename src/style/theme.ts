@@ -1,8 +1,8 @@
 /* =====================================================================
-   THE STYLE — "Whiteboard"
+   THE STYLE — "Whiteboard" (npm run new -- <slug> --style whiteboard; the default is catalog, src/style/catalog/)
    Every look-and-feel value for every video lives in this file.
    Change a value here and every video picks it up on the next render.
-   Rules for using these tokens: docs/style-guide.md
+   Rules for using these tokens: docs/style-whiteboard.md (shared rules: docs/style-guide.md)
    ===================================================================== */
 import {loadFont as loadKalam} from '@remotion/google-fonts/Kalam';
 import {loadFont as loadCaveat} from '@remotion/google-fonts/Caveat';
