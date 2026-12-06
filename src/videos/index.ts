@@ -2,6 +2,7 @@
    becomes a composition; no list to maintain. Folders starting with "_" (the starter) are skipped. */
 import type {VideoDef} from './types';
 import {video as template} from './_template';
+import {video as templateWhiteboard} from './_template-whiteboard';
 
 type Ctx = {keys(): string[]; (key: string): {video?: VideoDef}};
 declare const require: {context(dir: string, deep: boolean, filter: RegExp): Ctx};
@@ -14,5 +15,5 @@ export const VIDEOS: VideoDef[] = ctx
   .filter((v): v is VideoDef => !!v)
   .sort((a, b) => a.id.localeCompare(b.id));
 
-/** the starter, shown in Studio under "examples" */
-export const TEMPLATE = template;
+/** the starters, shown in Studio under "examples": catalog (default) and whiteboard */
+export const TEMPLATES = [template, templateWhiteboard];

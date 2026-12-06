@@ -1,12 +1,12 @@
 import React from 'react';
-import {WhiteboardVideo, canvasOf, createCamera, sec} from '../../style';
+import {CatalogVideo, KMOTION, canvasOf, createCamera, sec} from '../../style';
 import type {Orientation, VideoDef, VideoProps} from '../types';
 import {Problem} from './scenes/Problem';
 import {Payoff} from './scenes/Payoff';
 
 /* __TITLE__
-   STARTER — copied by `npm run new`. Replace the scenes, keep the structure:
-   one tall world, the camera travels down it, one sentence on screen at a time.
+   STARTER — copied by `npm run new`. Style: catalog (docs/style-catalog.md). Replace the scenes, keep the structure:
+   one world, the camera holds still inside an area and makes ONE calm move between areas.
    World map (y): problem 0–ZONE · payoff ZONE–2×ZONE  (ZONE = one canvas height)
 
    Timing follows the voice: every frame number is relative to a storyboard beat's start
@@ -26,17 +26,15 @@ const beatStart = (timing: VideoProps['timing'], n: number, fallback: number) =>
 const Template: React.FC<VideoProps> = (props) => {
   const b2 = beatStart(props.timing, 2, sec(8));
   const camera = createCamera([
-    {f: 0, x: CX, y: ZONE * 0.47, z: 1.15}, // start close
-    {f: 60, x: CX, y: ZONE * 0.5, z: 1.0}, // pull out to reveal the system
-    {f: b2 - 30, x: CX, y: ZONE * 0.51, z: 1.05}, // slow push while it plays out
-    {f: b2 - 2, x: CX, y: ZONE * 1.5, z: 1.0}, // whip down to the next zone, landing as beat 2 starts
-    {f: b2 + sec(6), x: CX, y: ZONE * 1.5, z: 1.06},
+    {f: 0, x: CX, y: ZONE * 0.5, z: 1}, // hold on the first area
+    {f: b2 - KMOTION.camMove, x: CX, y: ZONE * 0.5, z: 1}, // still holding…
+    {f: b2, x: CX, y: ZONE * 1.5, z: 1}, // …one calm glide down, landing as beat 2 starts
   ]);
   return (
-    <WhiteboardVideo {...props} camera={camera} worldHeight={WORLD_H} ghosts={['GET', 'O(n)', 'cache', 'p99']}>
+    <CatalogVideo {...props} camera={camera} worldHeight={WORLD_H}>
       <Problem cx={CX} zone={ZONE} />
       <Payoff cx={CX} zone={ZONE} />
-    </WhiteboardVideo>
+    </CatalogVideo>
   );
 };
 

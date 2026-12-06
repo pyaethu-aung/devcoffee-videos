@@ -8,9 +8,9 @@ Status: draft
 - Key takeaway: TODO the one sentence a viewer should remember
 - Format: __FORMAT__
 - Length target: __SECONDS__ s
-- Style notes: whiteboard (docs/style-guide.md); TODO the one diagram that carries the story
+- Style notes: catalog (docs/style-catalog.md); TODO the one diagram that carries the story
 - Facts to verify: TODO every number, name and claim, with a source
-- World map: TODO zones down the board, e.g. hook 0–1920 · mechanism 1920–3800 · tradeoff 3800–5600
+- World map: TODO areas of the world, one screen each, e.g. hook 0–1920 · mechanism 1920–3840 · tradeoff 3840–5760
 
 ## Beats
 
@@ -18,7 +18,7 @@ Status: draft
 - VO: TODO a concrete pain in one or two short sentences.
 - Screen: TODO one short sentence with one *key* word
 - Draw: TODO what appears, in order
-- Camera: TODO e.g. close on X → pull out → whip down
+- Camera: TODO hold, or ONE move (e.g. glide down to the next area as the beat ends)
 - Zone: hook
 
 ### 2 · Mechanism (5–15 s)
