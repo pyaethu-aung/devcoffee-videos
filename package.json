@@ -15,6 +15,7 @@
     "voice:list": "node scripts/tts.mjs --list-voices",
     "vo-timing": "node scripts/vo-timing.mjs",
     "captions": "node scripts/captions.mjs",
+    "brand": "mkdir -p out/brand && remotion still brand-avatar out/brand/avatar.png && remotion still brand-banner out/brand/banner.png",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

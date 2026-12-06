@@ -1,5 +1,6 @@
 import React from 'react';
-import {Composition, Folder} from 'remotion';
+import {Composition, Folder, Still} from 'remotion';
+import {Avatar, Banner} from './brand/Brand';
 import {FPS, canvasOf} from './style';
 import {TEMPLATES, VIDEOS} from './videos';
 import type {VideoDef} from './videos/types';
@@ -26,5 +27,9 @@ export const RemotionRoot: React.FC = () => (
   <>
     <Folder name="videos">{VIDEOS.map(comp)}</Folder>
     <Folder name="examples">{TEMPLATES.map(comp)}</Folder>
+    <Folder name="brand">
+      <Still id="brand-avatar" component={Avatar} width={800} height={800} />
+      <Still id="brand-banner" component={Banner} width={2560} height={1440} />
+    </Folder>
   </>
 );
