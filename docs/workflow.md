@@ -86,10 +86,10 @@ A recorded human voice also works: save it as `public/<slug>/vo.wav` and re-time
 ## 6. Final render
 
 ```bash
-npm run render -- <slug> --platform all   # one file per platform: out/<slug>-<platform>.mp4 (YouTube in 4K)
+npm run render -- <slug> --platform all   # one file per platform: out/<slug>-<platform>.mp4 (YouTube in 4K) + web file for a blog
 npm run render -- <slug>                  # master only: out/<slug>.mp4
 npm run render -- <slug> --silent         # ignore the voice-over
-npm run captions -- <slug>                # caption file: out/<slug>.srt (free, from the voice timing)
+npm run captions -- <slug>                # caption files: out/<slug>.srt + .vtt (free, from the voice timing)
 ```
 
 Check the master and one strict platform: `npm run sheet -- <slug>-instagram`. The fit is automatic, so nothing else needs reviewing. Platforms, resolutions and upload notes are in [platforms.md](platforms.md).

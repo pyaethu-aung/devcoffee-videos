@@ -20,18 +20,19 @@ The orientation is the authoring canvas and is set once (`ORIENTATION` in the vi
 | Instagram Reels / video | `instagram` | 1080 × 1920 | 1920 × 1080 | 1080 × 1920 is the native Reels resolution |
 | Facebook Reels / video | `facebook` | 1080 × 1920 | 1920 × 1080 | same Meta pipeline as Instagram |
 | Threads video | `threads` | 1080 × 1920 | 1920 × 1080 | same Meta pipeline |
+| Blog / website | `web` | 720 × 1280 | 1280 × 720 | a self-hosted `<video>`: small (a 55 s Short is about 2.5 MB) and starts playing before it has fully downloaded. See [Blog / website](#blog--website) |
 | master (no fit) | *(none)* | 1080 × 1920 | 1920 × 1080 | as authored; for review and archiving |
 
-All files are 30 fps, H.264 + AAC, high quality (CRF 16), with the voice levelled to about −14 LUFS. Every platform re-compresses uploads anyway, so higher frame rates or bitrates add size without visible gain for whiteboard animation.
+All platform files are 30 fps, H.264 + AAC, high quality (CRF 16), with the voice levelled to about −14 LUFS (the web file is smaller: CRF 26, AAC 128 kbps). Every platform re-compresses uploads anyway, so higher frame rates or bitrates add size without visible gain for whiteboard animation.
 
 ```bash
-npm run render -- <slug> --platform all            # all five platform files
+npm run render -- <slug> --platform all            # all five platform files + the web file
 npm run render -- <slug> --platform youtube,tiktok # just some
 npm run render -- <slug>                           # master only
 npm run draft -- <slug> --platform instagram       # half-res preview of one platform's framing
 ```
 
-Outputs are `out/<slug>-<platform>.mp4` (master: `out/<slug>.mp4`). **Platforms with identical settings are rendered once and copied**: Instagram, Facebook and Threads share one render, so portrait `all` takes 3 renders (YouTube 4K, TikTok, Meta). A 48 s Short takes a few minutes in total, mostly the 4K render.
+Outputs are `out/<slug>-<platform>.mp4` (master: `out/<slug>.mp4`). **Platforms with identical settings are rendered once and copied**: Instagram, Facebook and Threads share one render, so portrait `all` takes 3 renders (YouTube 4K, TikTok, Meta). The web file takes no render of its own: it is shrunk from the YouTube render, which has the same safe box. A 48 s Short takes a few minutes in total, mostly the 4K render.
 
 ## Safe areas: how one video fits every app
 
@@ -70,3 +71,27 @@ At render time each platform file is **shrunk slightly and centred into that pla
 - Put "Narration: AI-generated voice" in every description (required by OpenAI's usage policies). Tick a platform's AI or synthetic-content label where it asks.
 - Lengths: about 60 s or less posts as a Short or Reel everywhere. Longer limits differ per platform and change often, so check before publishing longer portrait videos.
 - For YouTube 4K, the 4K playback option appears after YouTube finishes processing, which can take a while after upload.
+
+## Blog / website
+
+`--platform web` (included in `all`) makes three files for a self-hosted video on a web page:
+
+| File | What |
+|---|---|
+| `out/<slug>-web.mp4` | 720 × 1280 (portrait) or 1280 × 720, H.264 CRF 26 + AAC 128 kbps, fast start |
+| `out/<slug>-web.jpg` | poster: half a second after beat 1's narration ends, while the hook holds still (`--poster <sec>` to pick another moment) |
+| `out/<slug>.vtt` | captions (WebVTT), the same cues as the `.srt` |
+
+A web page has no app overlays, so the web file uses the master safe box. It is shrunk from a render with that box (YouTube's 4K in `all`, or the master); asked for on its own, it renders a temporary 1080p source and deletes it. Drafts (`--draft`) render it at half size like any other platform, without poster or captions.
+
+Show a portrait video at a fixed width so it doesn't fill a whole desktop screen, and load nothing until the reader presses play:
+
+```html
+<video controls playsinline preload="none" poster="/videos/bloom-filter-web.jpg"
+       style="display:block; width:100%; max-width:360px; aspect-ratio:9/16; margin:0 auto">
+  <source src="/videos/bloom-filter-web.mp4" type="video/mp4">
+  <track kind="captions" src="/videos/bloom-filter.vtt" srclang="en" label="English">
+</video>
+```
+
+Each file stays in the site's repo forever once committed, so self-host a handful of videos at most; for more, embed the YouTube upload instead.

@@ -35,8 +35,8 @@ npm run sheet -- <slug> [--times 1,5.5,9]     # contact sheet → out/<slug>-dra
 npm run voice:dev -- <slug>                   # macOS say → public/<slug>/vo-dev.wav + exact beat frames (free)
 npm run voice:final -- <slug>                 # OpenAI TTS → public/<slug>/vo.wav, fitted to dev timing (PAID)
 npm run vo-timing -- <slug>                   # timings of a human-recorded VO (silence detection)
-npm run captions -- <slug>                    # caption file → out/<slug>.srt from the voice timing (free; upload with every platform file)
-npm run render -- <slug> --platform all       # final → out/<slug>-<platform>.mp4 for all 5 platforms (YouTube 4K)
+npm run captions -- <slug>                    # caption files → out/<slug>.srt (+ .vtt for the web) from the voice timing (free; upload with every platform file)
+npm run render -- <slug> --platform all       # final → out/<slug>-<platform>.mp4 for all 5 platforms (YouTube 4K) + web (720p, poster, .vtt)
 npm run render -- <slug>                      # master only → out/<slug>.mp4
 ```
 

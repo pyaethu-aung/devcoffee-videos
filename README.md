@@ -47,13 +47,13 @@ Rendering and the paid final voice **refuse to run until the storyboard is appro
 | `npm run new -- <slug> ["Title"] [--seconds N] [--landscape] [--style whiteboard]` | Copies the starter (catalog by default) into `src/videos/<slug>/` and creates `public/<slug>/`. Portrait by default; `--landscape` for 16:9. `--seconds` is optional; the length follows the voice once it exists |
 | `npm run storyboard -- <slug> [--approve\|--unapprove]` | Prints the text storyboard with checks (pace, text length, TODOs, OpenAI characters); `--approve` locks it |
 | `npm run draft -- <slug>` | Half-resolution render to `out/<slug>-draft.mp4` *(needs an approved storyboard)* |
-| `npm run render -- <slug> [--platform all\|youtube,tiktok,…]` | Master to `out/<slug>.mp4`, or one file per platform to `out/<slug>-<platform>.mp4` (YouTube in 4K). Uses `public/<slug>/vo.*` automatically *(needs approval)* |
+| `npm run render -- <slug> [--platform all\|youtube,tiktok,…]` | Master to `out/<slug>.mp4`, or one file per platform to `out/<slug>-<platform>.mp4` (YouTube in 4K; `web` = a 720p file for a blog, with a poster and captions). Uses `public/<slug>/vo.*` automatically *(needs approval)* |
 | `npm run sheet -- <slug\|file.mp4> [--times a,b,c]` | Contact sheet of frames to `out/<name>-sheet.png` |
 | `npm run voice:dev -- <slug>` | Dev voice-over with macOS `say` → `public/<slug>/vo-dev.wav` plus exact beat frames |
 | `npm run voice:final -- <slug>` | Final voice-over with OpenAI TTS → `public/<slug>/vo.wav`, fitted to the dev timing *(needs approval)* |
 | `npm run voice:list` | Lists the English `say` voices installed |
 | `npm run vo-timing -- <slug\|audio>` | Sentence timings of a *recorded* voice-over, found from its silences |
-| `npm run captions -- <slug> [--dev]` | Caption file `out/<slug>.srt` from the voice's timing file: one-line cues timed to the narration, for every platform. Free |
+| `npm run captions -- <slug> [--dev]` | Caption files `out/<slug>.srt` (platforms) and `out/<slug>.vtt` (web page) from the voice's timing file: one-line cues timed to the narration. Free |
 | `npm run typecheck` | Runs TypeScript checks |
 
 ## Project layout
