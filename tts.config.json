@@ -1,0 +1,19 @@
+{
+  "pauseSec": 0.8,
+  "leadInSec": 0.25,
+  "tailSec": 1.0,
+  "loudnessLUFS": -14,
+  "dev": {
+    "engine": "say",
+    "voice": "Samantha",
+    "rate": 185
+  },
+  "final": {
+    "engine": "openai",
+    "model": "gpt-4o-mini-tts",
+    "voice": "ash",
+    "instructions": "You are a friendly senior engineer explaining a system-design idea on a whiteboard in a YouTube Short. Speak clearly and confidently with natural energy, a light conversational tone, and crisp pacing. Slight emphasis on the key word of each sentence. No dramatic pauses.",
+    "fit": true,
+    "maxTempo": 1.15
+  }
+}

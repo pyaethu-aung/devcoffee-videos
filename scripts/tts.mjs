@@ -1,0 +1,268 @@
+#!/usr/bin/env node
+/*
+  Generate a voice-over from the VO lines of src/videos/<slug>/storyboard.md
+  (falls back to a numbered vo-script.md for older videos).
+
+    npm run voice:dev   -- <slug>     macOS `say`  → public/<slug>/vo-dev.wav (+ vo-dev.timing.json)   free, instant
+    npm run voice:final -- <slug>     OpenAI TTS   → public/<slug>/vo.wav     (+ vo.timing.json)       paid, final
+
+  voice:final needs an approved storyboard (npm run storyboard -- <slug> --approve) or --force.
+
+  One storyboard beat (its "- VO:" lines) = one clip. Clips are joined with a fixed pause,
+  so the timing file holds the EXACT start/end frame of every beat (no silence detection needed).
+
+  Final voice "fit" (default on): each OpenAI clip is placed at the start of the same beat in the dev
+  voice, padded with silence if shorter or sped up slightly (≤ maxTempo) if longer. The video you timed
+  against the dev voice therefore stays in sync with the final voice.
+
+  Options:
+    --voice <name>   override voice           --rate <wpm>       say only
+    --model <id>     OpenAI model             --no-fit           final: lay clips out freely
+    --only <n,n>     regenerate only these beats (others come from cache)
+    --list-voices    list installed English `say` voices
+  Settings: tts.config.json (project) merged with src/videos/<slug>/tts.json (optional, per video).
+  OpenAI key: OPENAI_API_KEY in the environment or in .env (git-ignored).
+*/
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {readStoryboard, requireApproved, spokenText} from './lib/storyboard.mjs';
+
+const FPS = 30;
+const MIN_GAP = 0.35; // seconds of silence always kept between beats
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const args = process.argv.slice(2);
+const has = (n) => args.includes(n);
+const val = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : undefined);
+const VALUE_FLAGS = ['--voice', '--rate', '--model', '--only'];
+const positional = args.filter((a, i) => !a.startsWith('--') && !VALUE_FLAGS.includes(args[i - 1]));
+
+const die = (msg) => {
+  console.error(msg);
+  process.exit(1);
+};
+const run = (cmd, a) => execFileSync(cmd, a, {stdio: ['ignore', 'pipe', 'pipe']}).toString();
+const probe = (f) => Number(run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]));
+const fr = (s) => Math.round(s * FPS);
+
+if (has('--list-voices')) {
+  console.log(run('say', ['-v', '?']).split('\n').filter((l) => /en_(US|GB|AU|IE|IN|ZA)/.test(l)).join('\n'));
+  process.exit(0);
+}
+
+const mode = has('--final') ? 'final' : has('--dev') ? 'dev' : die('Pass --dev or --final (use npm run voice:dev / voice:final).');
+const slug = positional[0] ?? die(`Usage: npm run voice:${mode} -- <slug>`);
+const videoDir = path.join(root, 'src/videos', slug);
+const scriptFile = path.join(videoDir, 'vo-script.md');
+if (mode === 'final') requireApproved(slug, {force: has('--force'), action: 'The final (paid) voice'});
+
+/* ---------- settings ---------- */
+const readJson = (p) => (fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : {});
+const base = readJson(path.join(root, 'tts.config.json'));
+const local = readJson(path.join(videoDir, 'tts.json'));
+const cfg = {...base, ...local, dev: {...base.dev, ...local.dev}, final: {...base.final, ...local.final}};
+const eng = {...cfg[mode]};
+if (val('--voice')) eng.voice = val('--voice');
+if (val('--rate')) eng.rate = Number(val('--rate'));
+if (val('--model')) eng.model = val('--model');
+if (has('--no-fit')) eng.fit = false;
+const only = val('--only') ? new Set(val('--only').split(',').map(Number)) : null;
+
+/* ---------- script → beats ---------- */
+const parseScript = (md) => {
+  const beats = [];
+  let cur = null;
+  for (const line of md.split('\n')) {
+    const m = line.match(/^\s*(\d+)\.\s+(.*)$/);
+    if (m) {
+      if (cur) beats.push(cur);
+      cur = {n: Number(m[1]), raw: m[2]};
+    } else if (cur && line.trim() && !line.trim().startsWith('#')) {
+      cur.raw += ' ' + line.trim();
+    } else if (cur && !line.trim()) {
+      beats.push(cur);
+      cur = null;
+    }
+  }
+  if (cur) beats.push(cur);
+  return beats
+    .map((b) => ({
+      n: b.n,
+      text: b.raw
+        .replace(/^\(\s*[\d.]+\s*[–-]\s*[\d.]+\s*s?\s*\)\s*/, '') // "(0–5 s)" timing hint
+        .replace(/[*_`]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim(),
+    }))
+    .filter((b) => b.text && !/^…+$/.test(b.text));
+};
+const sb = readStoryboard(slug);
+const beats = sb
+  ? sb.beats.map((b) => ({n: b.n, text: spokenText(b)})).filter((b) => b.text && !/^…+$/.test(b.text))
+  : fs.existsSync(scriptFile)
+    ? parseScript(fs.readFileSync(scriptFile, 'utf8'))
+    : die(`Not found: src/videos/${slug}/storyboard.md`);
+if (!beats.length) die('No VO lines found. In storyboard.md each beat needs a "- VO: …" line.');
+
+/* ---------- engines ---------- */
+const cacheDir = path.join(root, '.tts-cache');
+fs.mkdirSync(cacheDir, {recursive: true});
+
+const loadEnvKey = () => {
+  if (process.env.OPENAI_API_KEY) return process.env.OPENAI_API_KEY;
+  const envFile = path.join(root, '.env');
+  if (fs.existsSync(envFile)) {
+    const m = fs.readFileSync(envFile, 'utf8').match(/^\s*OPENAI_API_KEY\s*=\s*"?([^"\n]+)"?/m);
+    if (m) return m[1].trim();
+  }
+  return null;
+};
+
+/** raw engine output → trimmed 48 kHz mono 16-bit wav */
+const normalize = (rawFile, outFile) => {
+  const trim = 'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.03';
+  run('ffmpeg', ['-loglevel', 'error', '-y', '-i', rawFile, '-af', `${trim},areverse,${trim},areverse`,
+    '-ar', '48000', '-ac', '1', '-c:a', 'pcm_s16le', outFile]);
+};
+
+const synthSay = (text, out) => {
+  const raw = out.replace(/\.wav$/, '.aiff');
+  const a = ['-o', raw];
+  if (eng.voice) a.unshift('-v', eng.voice);
+  if (eng.rate) a.unshift('-r', String(eng.rate));
+  execFileSync('say', [...a, text]);
+  normalize(raw, out);
+  fs.rmSync(raw, {force: true});
+};
+
+const synthOpenAI = async (text, out) => {
+  const key = loadEnvKey() ?? die('OPENAI_API_KEY not set. Export it or add OPENAI_API_KEY=... to .env (git-ignored).');
+  const body = {model: eng.model, voice: eng.voice, input: text, response_format: 'wav'};
+  if (eng.instructions) body.instructions = eng.instructions;
+  if (eng.speed && eng.speed !== 1) body.speed = eng.speed;
+  for (let attempt = 1; ; attempt++) {
+    const res = await fetch(`${process.env.OPENAI_BASE_URL ?? 'https://api.openai.com/v1'}/audio/speech`, {
+      method: 'POST',
+      headers: {Authorization: `Bearer ${key}`, 'Content-Type': 'application/json'},
+      body: JSON.stringify(body),
+    });
+    if (res.ok) {
+      const raw = out.replace(/\.wav$/, '.raw.wav');
+      fs.writeFileSync(raw, Buffer.from(await res.arrayBuffer()));
+      normalize(raw, out);
+      fs.rmSync(raw, {force: true});
+      return;
+    }
+    const msg = await res.text();
+    if ((res.status === 429 || res.status >= 500) && attempt < 4) {
+      console.log(`  OpenAI ${res.status}, retrying in ${attempt * 3}s…`);
+      await new Promise((r) => setTimeout(r, attempt * 3000));
+      continue;
+    }
+    die(`OpenAI TTS failed (${res.status}): ${msg.slice(0, 400)}`);
+  }
+};
+
+const clipFor = async (b) => {
+  const id = {engine: eng.engine, voice: eng.voice, rate: eng.rate, model: eng.model, instructions: eng.instructions, speed: eng.speed, text: b.text};
+  const hash = crypto.createHash('sha1').update(JSON.stringify(id)).digest('hex').slice(0, 16);
+  const file = path.join(cacheDir, `${eng.engine}-${hash}.wav`);
+  const forced = only?.has(b.n);
+  if (fs.existsSync(file) && !forced) return {file, cached: true};
+  if (eng.engine === 'say') synthSay(b.text, file);
+  else if (eng.engine === 'openai') await synthOpenAI(b.text, file);
+  else die(`Unknown engine "${eng.engine}" in tts.config.json`);
+  return {file, cached: false};
+};
+
+/* ---------- synthesize ---------- */
+console.log(`${mode === 'dev' ? 'DEV' : 'FINAL'} voice · ${eng.engine} · ${eng.voice ?? 'default'}${eng.engine === 'openai' ? ' · ' + eng.model : ''} · ${beats.length} beats`);
+const clips = [];
+for (const b of beats) {
+  const c = await clipFor(b);
+  const d = probe(c.file);
+  clips.push({...b, ...c, d});
+  console.log(`  ${String(b.n).padStart(2)}. ${c.cached ? 'cached ' : 'new    '} ${d.toFixed(2)}s  ${b.text.slice(0, 70)}${b.text.length > 70 ? '…' : ''}`);
+}
+
+/* ---------- layout ---------- */
+const devTimingFile = path.join(root, 'public', slug, 'vo-dev.timing.json');
+let fitTo = null;
+if (mode === 'final' && eng.fit) {
+  if (!fs.existsSync(devTimingFile)) console.log('\n  (no vo-dev.timing.json — laying out freely; run voice:dev first to fit)');
+  else {
+    const dev = JSON.parse(fs.readFileSync(devTimingFile, 'utf8'));
+    if (dev.beats.length !== clips.length) console.log(`\n  (dev timing has ${dev.beats.length} beats, script has ${clips.length} — laying out freely; re-run voice:dev)`);
+    else {
+      fitTo = dev;
+      dev.beats.forEach((db, i) => {
+        if (db.text !== clips[i].text) console.log(`  ! beat ${i + 1} text changed since the dev voice — re-run voice:dev and re-check timing`);
+      });
+    }
+  }
+}
+
+const placed = [];
+let t = cfg.leadInSec ?? 0.25;
+clips.forEach((c, i) => {
+  let start;
+  let tempo = 1;
+  if (fitTo) {
+    const devStart = fitTo.beats[i].startSec;
+    const last = i === clips.length - 1;
+    // a beat may run until MIN_GAP before the next beat starts; the last one until 0.5 s before the end
+    const slot = last ? fitTo.totalSec - devStart - 0.5 : fitTo.beats[i + 1].startSec - devStart - MIN_GAP;
+    if (c.d > slot) tempo = Math.min(c.d / slot, eng.maxTempo ?? 1.15);
+    start = placed.length ? Math.max(devStart, placed[placed.length - 1].endSec + MIN_GAP) : devStart;
+  } else {
+    start = t;
+  }
+  const len = c.d / tempo;
+  placed.push({n: c.n, text: c.text, file: c.file, tempo, startSec: start, endSec: start + len});
+  t = start + len + (cfg.pauseSec ?? 0.8);
+});
+const lastEnd = placed[placed.length - 1].endSec;
+const total = Math.max(fitTo ? fitTo.totalSec : 0, lastEnd + (cfg.tailSec ?? 1));
+
+/* ---------- mix ---------- */
+const outDir = path.join(root, 'public', slug);
+fs.mkdirSync(outDir, {recursive: true});
+const name = mode === 'dev' ? 'vo-dev' : 'vo';
+const outWav = path.join(outDir, `${name}.wav`);
+const inputs = placed.flatMap((p) => ['-i', p.file]);
+const chains = placed.map((p, i) => {
+  const ms = Math.round(p.startSec * 1000);
+  return `[${i}]${p.tempo !== 1 ? `atempo=${p.tempo.toFixed(4)},` : ''}adelay=${ms}:all=1[a${i}]`;
+});
+const lufs = cfg.loudnessLUFS ?? -14;
+const filter = `${chains.join(';')};${placed.map((_, i) => `[a${i}]`).join('')}amix=inputs=${placed.length}:normalize=0,apad,atrim=0:${total.toFixed(3)},loudnorm=I=${lufs}:TP=-1.5:LRA=11,aresample=48000[out]`;
+run('ffmpeg', ['-loglevel', 'error', '-y', ...inputs, '-filter_complex', filter, '-map', '[out]', '-ac', '1', '-c:a', 'pcm_s16le', outWav]);
+
+/* ---------- timing ---------- */
+const timing = {
+  slug, mode, engine: eng.engine, voice: eng.voice ?? null, model: eng.model ?? null, fps: FPS,
+  fittedToDev: !!fitTo, totalSec: +total.toFixed(3), totalFrames: fr(total),
+  beats: placed.map((p) => ({
+    n: p.n, text: p.text, startSec: +p.startSec.toFixed(3), endSec: +p.endSec.toFixed(3),
+    startFrame: fr(p.startSec), endFrame: fr(p.endSec), tempo: +p.tempo.toFixed(3),
+  })),
+};
+fs.writeFileSync(path.join(outDir, `${name}.timing.json`), JSON.stringify(timing, null, 2) + '\n');
+
+console.log(`\n→ public/${slug}/${name}.wav  (${total.toFixed(2)} s = ${fr(total)} frames)  + ${name}.timing.json\n`);
+console.log(' beat   start→end (frames)     seconds          note');
+timing.beats.forEach((b, i) => {
+  let note = '';
+  if (fitTo) {
+    const drift = b.startFrame - fitTo.beats[i].startFrame;
+    if (drift) note += `starts ${drift > 0 ? '+' : ''}${drift} f vs dev  `;
+    if (b.tempo !== 1) note += `sped up ×${b.tempo}`;
+    if (b.tempo >= (eng.maxTempo ?? 1.15) - 1e-3) note += ' (at max — shorten the line or widen the beat)';
+  }
+  console.log(`  ${String(b.n).padStart(2)}    ${String(b.startFrame).padStart(5)} → ${String(b.endFrame).padEnd(5)}      ${b.startSec.toFixed(2).padStart(6)}–${b.endSec.toFixed(2).padEnd(6)}   ${note}`);
+});
+console.log(`\nVideo length: ${fr(total)} frames — applied automatically (unless the video sets a fixed durationInFrames).`);
+if (mode === 'dev') console.log(`Next: time each beat's at/out + camera keys to the start frames above, then npm run draft -- ${slug}`);
+else console.log(`Next: npm run render -- ${slug}   (uses public/${slug}/vo.wav)`);
