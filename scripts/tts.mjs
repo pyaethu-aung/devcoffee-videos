@@ -8,7 +8,8 @@
 
   voice:final needs an approved storyboard (npm run storyboard -- <slug> --approve) or --force.
 
-  One storyboard beat (its "- VO:" lines) = one clip. Clips are joined with a fixed pause,
+  One storyboard beat (its "- VO:" lines) = one clip. A beat starts at its storyboard time (or later, after
+  the previous clip plus a pause), and the track is at least as long as the storyboard. Clips are joined,
   so the timing file holds the EXACT start/end frame of every beat (no silence detection needed).
 
   Final voice "fit" (default on): each OpenAI clip is placed at the start of the same beat in the dev
@@ -204,6 +205,11 @@ if (mode === 'final' && eng.fit) {
   }
 }
 
+// Storyboard pacing: a beat never starts before its storyboard time, and the track lasts at least as long
+// as the storyboard, so the visuals get the room the storyboard planned (calm pacing) instead of being
+// squeezed to the speed of the voice. The voice can still push a beat later if its line runs long.
+const sbFrom = (n) => sb?.beats.find((b) => b.n === n)?.from ?? 0;
+const sbEnd = sb?.beats.length ? Math.max(...sb.beats.map((b) => b.to)) : 0;
 const placed = [];
 let t = cfg.leadInSec ?? 0.25;
 clips.forEach((c, i) => {
@@ -217,14 +223,14 @@ clips.forEach((c, i) => {
     if (c.d > slot) tempo = Math.min(c.d / slot, eng.maxTempo ?? 1.15);
     start = placed.length ? Math.max(devStart, placed[placed.length - 1].endSec + MIN_GAP) : devStart;
   } else {
-    start = t;
+    start = Math.max(t, sbFrom(c.n) + (i === 0 ? (cfg.leadInSec ?? 0.25) : 0));
   }
   const len = c.d / tempo;
   placed.push({n: c.n, text: c.text, file: c.file, tempo, startSec: start, endSec: start + len});
   t = start + len + (cfg.pauseSec ?? 0.8);
 });
 const lastEnd = placed[placed.length - 1].endSec;
-const total = Math.max(fitTo ? fitTo.totalSec : 0, lastEnd + (cfg.tailSec ?? 1));
+const total = Math.max(fitTo ? fitTo.totalSec : 0, lastEnd + (cfg.tailSec ?? 1), sbEnd);
 
 /* ---------- mix ---------- */
 const outDir = path.join(root, 'public', slug);
