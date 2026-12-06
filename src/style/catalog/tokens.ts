@@ -71,9 +71,8 @@ export const KTYPE = {
 /* ---------- motion: CALM ----------
    Slower entrances, one element at a time, few camera moves. See "Pacing" in docs/style-guide.md. */
 export const KMOTION = {
-  wordStagger: 4, // frames between headline words
-  wordIn: 16, // frames for one word to land
-  wordOut: 10, // a headline is fully gone wordOut + 4 frames after its `out`: start the next one ≥ 14 frames later
+  headlineIn: 18, // frames for the whole headline sentence to rise in (one piece, not word by word)
+  headlineOut: 12, // a headline is fully gone headlineOut frames after its `out`: start the next one ≥ 12 frames later
   highlightIn: 14, // yellow bar sweep
   enter: 20, // card / object entrance
   exit: 12, // exits are quicker than entrances
