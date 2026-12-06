@@ -1,0 +1,68 @@
+# Platforms, orientation and resolution
+
+**Make it once, publish it everywhere.** Each video has one storyboard, one voice, one set of scenes and one review. Every platform file is derived from those automatically at render time. Making the extra files uses your computer's CPU but no OpenAI credits and no Claude tokens.
+
+## Orientation (chosen per video)
+
+| | Canvas | For | Create with |
+|---|---|---|---|
+| **portrait** (default) | 1080 × 1920 (9:16) | YouTube Shorts, TikTok, Instagram Reels, Facebook Reels, Threads | `npm run new -- <slug>` |
+| **landscape** | 1920 × 1080 (16:9) | regular (long-form) YouTube videos, landscape posts | `npm run new -- <slug> --landscape` |
+
+The orientation is the authoring canvas and is set once (`ORIENTATION` in the video's `index.tsx`). The whiteboard style is identical in both. A portrait Short and a landscape regular video are **two separate videos** with their own storyboards, because the layout differs. Automatically squeezing a tall board into 16:9 would look like a pillarboxed Short.
+
+## Platforms and files
+
+| Platform | `--platform` | Portrait file | Landscape file | Why that resolution |
+|---|---|---|---|---|
+| YouTube (Shorts / regular) | `youtube` | **2160 × 3840 (4K)** | **3840 × 2160 (4K)** | YouTube supports 4K uploads and gives higher-resolution uploads a better encode (VP9/AV1), which looks better even at 1080p |
+| TikTok | `tiktok` | 1080 × 1920 | 1920 × 1080 | TikTok compresses anything above 1080p down to 1080p; 4K only makes the upload bigger |
+| Instagram Reels / video | `instagram` | 1080 × 1920 | 1920 × 1080 | 1080 × 1920 is the native Reels resolution |
+| Facebook Reels / video | `facebook` | 1080 × 1920 | 1920 × 1080 | same Meta pipeline as Instagram |
+| Threads video | `threads` | 1080 × 1920 | 1920 × 1080 | same Meta pipeline |
+| master (no fit) | *(none)* | 1080 × 1920 | 1920 × 1080 | as authored; for review and archiving |
+
+All files are 30 fps, H.264 + AAC, high quality (CRF 16), with the voice levelled to about −14 LUFS. Every platform re-compresses uploads anyway, so higher frame rates or bitrates add size without visible gain for whiteboard animation.
+
+```bash
+npm run render -- <slug> --platform all            # all five platform files
+npm run render -- <slug> --platform youtube,tiktok # just some
+npm run render -- <slug>                           # master only
+npm run draft -- <slug> --platform instagram       # half-res preview of one platform's framing
+```
+
+Outputs are `out/<slug>-<platform>.mp4` (master: `out/<slug>.mp4`). **Platforms with identical settings are rendered once and copied**: Instagram, Facebook and Threads share one render, so portrait `all` takes 3 renders (YouTube 4K, TikTok, Meta). A 48 s Short takes a few minutes in total, mostly the 4K render.
+
+## Safe areas: how one video fits every app
+
+Each app covers part of the screen with its own buttons, captions and tabs. Scenes are **authored once against the master safe box** of their orientation:
+
+| | master safe box (author against this) |
+|---|---|
+| portrait | y 120–1640, x 60–960 |
+| landscape | y 60–1020, x 96–1824 |
+
+At render time each platform file is **shrunk slightly and centred into that platform's own safe box**. The whiteboard continues past the edges, so the margins show more board, never black bars, and the grain stays full-frame. Approximate portrait boxes:
+
+| Platform | Safe box (portrait) | What it avoids |
+|---|---|---|
+| YouTube | y 120–1640, x 60–960 | title, channel and buttons at the bottom; actions on the right |
+| TikTok | y 200–1520, x 60–930 | top tabs, caption, username and music at the bottom, action column on the right |
+| Instagram / Facebook / Threads | y 220–1480, x 60–940 | top bar, caption and audio at the bottom; also keeps the hook inside the 3:4 profile-grid crop |
+
+**All numbers live in `platforms.json`.** Apps change their overlays, so update the numbers there and every video follows on its next render. Changing a safe box never needs a scene edit. The same file also holds each platform's `scale` (2 = 4K).
+
+## Cost: never pay twice
+
+| Resource | Spent | Not spent |
+|---|---|---|
+| **OpenAI TTS** | once per video (`voice:final`), only for changed beats (clip cache) | per platform: every file plays the same `vo.wav` |
+| **Claude tokens** | storyboard, building and review of the master, once | per platform: no scene changes, the fit is automatic. Review the master plus **one** strict platform (`instagram`), not all five |
+| **CPU** | one render per distinct setting | duplicates: shared settings are copied |
+
+## Uploading
+
+- Upload each platform's own file **directly**. Never re-upload a video downloaded from TikTok, because its watermark gets reach reduced on the other apps.
+- Put "Narration: AI-generated voice" in every description (required by OpenAI's usage policies). Tick a platform's AI or synthetic-content label where it asks.
+- Lengths: about 60 s or less posts as a Short or Reel everywhere. Longer limits differ per platform and change often, so check before publishing longer portrait videos.
+- For YouTube 4K, the 4K playback option appears after YouTube finishes processing, which can take a while after upload.
