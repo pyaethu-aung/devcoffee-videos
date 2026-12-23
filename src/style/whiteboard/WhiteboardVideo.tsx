@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Audio, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {C} from '../theme';
+import {C} from './theme';
 import {VideoProps, orientationOf, platformFit} from '../format';
 import {Camera} from '../camera';
 import {Board, Grain} from './Board';

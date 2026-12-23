@@ -1,7 +1,7 @@
 /* Timing helpers. Everything is a pure function of the frame number:
    never use Math.random(), Date.now() or per-frame accumulation. */
 import {Easing, interpolate} from 'remotion';
-import {MOTION} from './theme';
+import {BASE_MOTION} from './base';
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
@@ -18,7 +18,7 @@ export const prog = (f: number, at: number, dur: number, easing: (t: number) => 
   dur <= 0 ? (f >= at ? 1 : 0) : interpolate(f, [at, at + dur], [0, 1], {...clamp, easing});
 
 /** visibility envelope: fades in at `at`, out at `out` */
-export const life = (f: number, at: number, out: number, inDur = 8, outDur: number = MOTION.fadeOut) =>
+export const life = (f: number, at: number, out: number, inDur = 8, outDur: number = BASE_MOTION.fadeOut) =>
   prog(f, at, inDur) * (1 - prog(f, out, outDur, inE));
 
 /** a short 0→1→0 blip starting at `at` (pulses, flashes) */

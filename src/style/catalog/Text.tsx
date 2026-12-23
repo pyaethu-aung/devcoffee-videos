@@ -1,7 +1,7 @@
 import React from 'react';
 import {useCurrentFrame, useVideoConfig} from 'remotion';
 import {inE, outE, prog} from '../motion';
-import {WriteOn} from '../components/Text';
+import {WriteOn} from '../whiteboard/Text';
 import {K, KFONT, KMOTION, KTYPE} from './tokens';
 import {appear} from './appear';
 

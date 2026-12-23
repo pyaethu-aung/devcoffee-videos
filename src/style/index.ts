@@ -1,14 +1,18 @@
 /* Public API of the style. Videos import ONLY from here: `import {...} from '../../style'`. */
-export * from './theme';
+// shared by every style
+export * from './base';
 export * from './motion';
-export * from './sketch';
 export * from './camera';
-export * from './components/Stroke';
-export * from './components/Text';
-export * from './components/Marks';
-export * from './components/Shapes';
-export * from './components/Board';
-export * from './components/WhiteboardVideo';
 export * from './voice';
 export * from './format';
+// whiteboard style
+export * from './whiteboard/theme';
+export * from './whiteboard/sketch';
+export * from './whiteboard/Stroke';
+export * from './whiteboard/Text';
+export * from './whiteboard/Marks';
+export * from './whiteboard/Shapes';
+export * from './whiteboard/Board';
+export * from './whiteboard/WhiteboardVideo';
+// catalog style (default)
 export * from './catalog';

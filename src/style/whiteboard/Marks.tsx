@@ -1,8 +1,8 @@
 import React from 'react';
 import {useCurrentFrame} from 'remotion';
-import {C, FONT, STROKE, TINT, TYPE} from '../theme';
+import {C, FONT, STROKE, TINT, TYPE} from './theme';
 import {backE, life, prog} from '../motion';
-import {boil, roughEllipse, roughLine} from '../sketch';
+import {boil, roughEllipse, roughLine} from './sketch';
 import {Stroke} from './Stroke';
 
 /** Green tick, centred on (x, y). SVG. */
