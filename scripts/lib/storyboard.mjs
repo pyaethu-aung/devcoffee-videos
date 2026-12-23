@@ -1,6 +1,6 @@
 // Parse, hash and gate src/videos/<slug>/storyboard.md (or a style version's
 // src/videos/<slug>/<style>/storyboard.md) — the text storyboard that must be approved before any
-// slow or paid step (draft/final render, OpenAI voice). Functions take a slug or a video from videoOf().
+// slow or paid step (draft/final render, paid voice). Functions take a slug or a video from videoOf().
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';

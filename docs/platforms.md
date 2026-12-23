@@ -1,6 +1,6 @@
 # Platforms, orientation and resolution
 
-**Make it once, publish it everywhere.** Each video has one storyboard, one voice, one set of scenes and one review. Every platform file is derived from those automatically at render time. Making the extra files uses your computer's CPU but no OpenAI credits and no Claude tokens.
+**Make it once, publish it everywhere.** Each video has one storyboard, one voice, one set of scenes and one review. Every platform file is derived from those automatically at render time. Making the extra files uses your computer's CPU but no voice credits and no Claude tokens.
 
 ## Orientation (chosen per video)
 
@@ -57,7 +57,7 @@ At render time each platform file is **shrunk slightly and centred into that pla
 
 | Resource | Spent | Not spent |
 |---|---|---|
-| **OpenAI TTS** | once per video (`voice:final`), only for changed beats (clip cache) | per platform: every file plays the same `vo.wav` |
+| **Final voice (TTS)** | once per video (`voice:final`), only for changed beats (clip cache) | per platform: every file plays the same `vo.wav` |
 | **Claude tokens** | storyboard, building and review of the master, once | per platform: no scene changes, the fit is automatic. Review the master plus **one** strict platform (`instagram`), not all five |
 | **CPU** | one render per distinct setting | duplicates: shared settings are copied |
 

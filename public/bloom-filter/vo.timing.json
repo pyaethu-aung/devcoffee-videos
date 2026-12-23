@@ -1,9 +1,9 @@
 {
   "slug": "bloom-filter",
   "mode": "final",
-  "engine": "openai",
-  "voice": "cedar",
-  "model": "gpt-4o-mini-tts",
+  "engine": "elevenlabs",
+  "voice": "nPczCjzI2devNBz1zQrb",
+  "model": "eleven_v4",
   "fps": 30,
   "fittedToDev": true,
   "totalSec": 54.4,
@@ -13,72 +13,72 @@
       "n": 1,
       "text": "You have millions of users. How do you quickly check if a username is taken?",
       "startSec": 0.25,
-      "endSec": 3.945,
+      "endSec": 4.199,
       "startFrame": 8,
-      "endFrame": 118,
+      "endFrame": 126,
       "tempo": 1
     },
     {
       "n": 2,
       "text": "Use a Bloom filter: a small bit array. To add a name, hash it with three different hash functions and set those bits to one.",
       "startSec": 6.5,
-      "endSec": 13.124,
+      "endSec": 13.477,
       "startFrame": 195,
-      "endFrame": 394,
+      "endFrame": 404,
       "tempo": 1
     },
     {
       "n": 3,
       "text": "To check a name, look at the same bits. If at least one bit is zero, it's definitely not there.",
       "startSec": 15,
-      "endSec": 20.172,
+      "endSec": 20.473,
       "startFrame": 450,
-      "endFrame": 605,
+      "endFrame": 614,
       "tempo": 1
     },
     {
       "n": 4,
       "text": "If they're all one, it's probably there. But it could be a false positive.",
       "startSec": 21.5,
-      "endSec": 25.858,
+      "endSec": 25.792,
       "startFrame": 645,
-      "endFrame": 776,
+      "endFrame": 774,
       "tempo": 1
     },
     {
       "n": 5,
       "text": "Tradeoff one: you can't remove a name, since names share bits. A counting Bloom filter can, but uses more memory.",
       "startSec": 27,
-      "endSec": 33.701,
+      "endSec": 33.985,
       "startFrame": 810,
-      "endFrame": 1011,
+      "endFrame": 1020,
       "tempo": 1
     },
     {
       "n": 6,
       "text": "Tradeoff two: memory versus errors. Ten bits per name keeps errors around one percent.",
       "startSec": 36,
-      "endSec": 41.346,
+      "endSec": 41.833,
       "startFrame": 1080,
-      "endFrame": 1240,
+      "endFrame": 1255,
       "tempo": 1
     },
     {
       "n": 7,
       "text": "Cassandra, HBase and RocksDB use one to skip disk reads. When it says no, it's right.",
       "startSec": 43.7,
-      "endSec": 49.033,
+      "endSec": 49.607,
       "startFrame": 1311,
-      "endFrame": 1471,
+      "endFrame": 1488,
       "tempo": 1
     },
     {
       "n": 8,
       "text": "Follow for more system design.",
       "startSec": 51.4,
-      "endSec": 52.971,
+      "endSec": 52.915,
       "startFrame": 1542,
-      "endFrame": 1589,
+      "endFrame": 1587,
       "tempo": 1
     }
   ]

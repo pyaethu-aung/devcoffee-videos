@@ -9,11 +9,18 @@
     "rate": 185
   },
   "final": {
-    "engine": "openai",
-    "model": "gpt-4o-mini-tts",
-    "voice": "cedar",
-    "instructions": "You are a friendly senior engineer explaining a system-design idea on a whiteboard in a YouTube Short. Speak clearly and confidently with natural energy, a light conversational tone, and crisp pacing. Slight emphasis on the key word of each sentence. No dramatic pauses.",
+    "engine": "elevenlabs",
     "fit": true,
-    "maxTempo": 1.15
+    "maxTempo": 1.15,
+    "openai": {
+      "model": "gpt-4o-mini-tts",
+      "voice": "cedar",
+      "instructions": "You are a friendly senior engineer explaining a system-design idea on a whiteboard in a YouTube Short. Speak clearly and confidently with natural energy, a light conversational tone, and crisp pacing. Slight emphasis on the key word of each sentence. No dramatic pauses."
+    },
+    "elevenlabs": {
+      "model": "eleven_v4",
+      "voice": "nPczCjzI2devNBz1zQrb",
+      "speed": 1.15
+    }
   }
 }

@@ -169,8 +169,8 @@ for (const b of sb.beats) {
 console.log(rule('━'));
 console.log(`Total ${total} s (${Math.round(total * 30)} frames) · ${sb.beats.length} beats · VO ${voWords} words (${(voWords / (total || 1)).toFixed(1)} w/s)`);
 console.log(video.variant
-  ? `Voice: shared with "${slug}" (public/${slug}/), so no new voice is made: 0 characters to OpenAI.`
-  : `Final voice (OpenAI) will send ${voChars} characters — check current TTS pricing.`);
+  ? `Voice: shared with "${slug}" (public/${slug}/), so no new voice is made: 0 characters to pay for.`
+  : `Final voice (paid TTS) will send ${voChars} characters — check current TTS pricing.`);
 if (errors.length) console.log(`\nErrors:\n${errors.map((e) => '  ✗ ' + e).join('\n')}`);
 if (warnings.length) console.log(`\nWarnings:\n${warnings.map((w) => '  ⚠ ' + w).join('\n')}`);
 if (!errors.length && !warnings.length) console.log('\nChecks: all good.');

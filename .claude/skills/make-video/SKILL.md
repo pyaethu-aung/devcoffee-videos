@@ -50,11 +50,11 @@ You produce one video in one of the house styles: **catalog** (default), **white
 
    Use `--times` for specific moments. Repeat until the sheet is clean (usually 1–3 rounds). Don't render frames one by one to check.
 6. If building shows that a beat won't work as planned, **propose a storyboard edit**. After an edit it needs re-approval (show the diff), then `voice:dev` again.
-7. Show the user the sheet path and a short summary of the draft, then ask: "Lock the cut and make the final voice (OpenAI, paid: N characters)?" **STOP.**
+7. Show the user the sheet path and a short summary of the draft, then ask: "Lock the cut and make the final voice (paid: N characters)?" **STOP.**
 
 ## Phase 3: final (only when the user says the cut is locked)
 
-1. `npm run voice:final -- <slug>`. It needs `OPENAI_API_KEY` in `.env`; if that's missing, tell the user how to add it (`cp .env.example .env`). Check the table for `at max` or `starts +N f` warnings, and fix by shortening a line (needs storyboard re-approval) or widening the beat.
+1. `npm run voice:final -- <slug>`. It needs the key of the engine in `tts.config.json` (`OPENAI_API_KEY` or `ELEVENLABS_API_KEY`) in `.env`; if that's missing, tell the user how to add it (`cp .env.example .env`). Check the table for `at max` or `starts +N f` warnings, and fix by shortening a line (needs storyboard re-approval) or widening the beat.
 2. `npm run render -- <slug> --platform all`, which writes `out/<slug>/<style>/<platform>.mp4` for YouTube (4K), TikTok, Instagram, Facebook and Threads, all with the same voice, plus `web.mp4` (720p, shrunk from the YouTube render) with a poster `web.jpg` and `captions.vtt` for a blog. Meta platforms share one render.
 3. `npm run captions -- <slug>`, which writes `out/<slug>/<style>/captions.srt` and `.vtt` from the final voice's timing (free). Skim the printed cues for awkward line breaks.
 4. Run `npm run sheet -- <slug> --platform instagram` (the strictest safe area) for a last check, and `ffprobe` the YouTube file (4K, 30 fps, H.264 plus AAC). Don't review all five files; the fit is automatic.
@@ -70,4 +70,4 @@ You produce one video in one of the house styles: **catalog** (default), **white
 - Phase 1 costs a few tokens and no renders. Do as much thinking as possible there.
 - Phase 2: `voice:dev` is free; `draft` takes about 40 s. Only render a full-resolution video in Phase 3.
 - Phase 3: `voice:final` costs money per character, and the cache means unchanged beats are free. Run it once, after the user locks the cut.
-- Platforms never cost extra OpenAI or Claude tokens: one `render --platform all`, one review of the strictest file. Never rebuild scenes or regenerate the voice for a platform.
+- Platforms never cost extra voice credits or Claude tokens: one `render --platform all`, one review of the strictest file. Never rebuild scenes or regenerate the voice for a platform.
