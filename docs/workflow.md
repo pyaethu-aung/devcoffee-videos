@@ -79,7 +79,7 @@ The narration comes from the `VO` lines of `storyboard.md` in two stages. Full d
 1. **Dev voice, while iterating:** `npm run voice:dev -- <slug>` (macOS `say`, free). It writes `public/<slug>/vo-dev.wav` and prints the **exact start frame of each beat**.
 2. The video's **length now follows the voice automatically**. Time the scenes from the beats: `useBeat(n, fallback)` in scenes and `beatStart(timing, n, fallback)` for camera keys, with frames relative to the beat's start, and text landing on it or up to 6 frames before it. See `src/videos/_template/`. When the voice changes, the scenes move with it.
 3. Iterate on the visuals with `draft` and `sheet`; drafts play the dev voice. If the narration needs to change, edit `storyboard.md`, re-approve it, and re-run `voice:dev`.
-4. **Final voice, once the cut is locked:** `npm run voice:final -- <slug>` (OpenAI TTS). Each clip is **fitted into the dev timing**, so the video stays in sync. Check the printed table for `at max` or `starts +N f` warnings.
+4. **Final voice, once the cut is locked:** `npm run voice:final -- <slug>` (paid TTS). Each clip is **fitted into the dev timing**, so the video stays in sync. Check the printed table for `at max` or `starts +N f` warnings.
 
 A recorded human voice also works: save it as `public/<slug>/vo.wav` and re-time with `npm run vo-timing -- <slug>`.
 
@@ -94,6 +94,6 @@ npm run captions -- <slug>                # caption files: out/<slug>/<style>/ca
 
 Check the master and one strict platform: `npm run sheet -- <slug> --platform instagram`. The fit is automatic, so nothing else needs reviewing. Platforms, resolutions and upload notes are in [platforms.md](platforms.md).
 
-Put "Narration: AI-generated voice" in the YouTube description (see [voice-over.md](voice-over.md#final-voice-openai-tts)).
+Put "Narration: AI-generated voice" in the YouTube description (see [voice-over.md](voice-over.md#final-voice)).
 
 Every file is 30 fps, H.264 + AAC at CRF 16: YouTube at 4K, the others at 1080p.

@@ -46,12 +46,12 @@ Rendering and the paid final voice **refuse to run until the storyboard is appro
 |---|---|
 | `npm run dev` | Opens Remotion Studio |
 | `npm run new -- <slug> ["Title"] [--seconds N] [--landscape] [--style whiteboard\|playful]` | Copies the starter (catalog by default) into `src/videos/<slug>/` and creates `public/<slug>/`. Portrait by default; `--landscape` for 16:9. `--seconds` is optional; the length follows the voice once it exists |
-| `npm run storyboard -- <slug> [--approve\|--unapprove]` | Prints the text storyboard with checks (pace, text length, TODOs, OpenAI characters); `--approve` locks it |
+| `npm run storyboard -- <slug> [--approve\|--unapprove]` | Prints the text storyboard with checks (pace, text length, TODOs, voice characters); `--approve` locks it |
 | `npm run draft -- <slug>` | Half-resolution render to `out/<slug>/<style>/draft.mp4` *(needs an approved storyboard)* |
 | `npm run render -- <slug> [--platform all\|youtube,tiktok,…]` | Master to `out/<slug>/<style>/master.mp4`, or one file per platform to `out/<slug>/<style>/<platform>.mp4` (YouTube in 4K; `web` = a 720p file for a blog, with a poster and captions). Uses `public/<slug>/vo.*` automatically *(needs approval)* |
 | `npm run sheet -- <slug\|file.mp4> [--platform p] [--times a,b,c]` | Contact sheet of frames to `<name>-sheet.png` next to the video (a slug picks its newest draft or master, or `<p>.mp4`) |
 | `npm run voice:dev -- <slug>` | Dev voice-over with macOS `say` → `public/<slug>/vo-dev.wav` plus exact beat frames |
-| `npm run voice:final -- <slug>` | Final voice-over with OpenAI TTS → `public/<slug>/vo.wav`, fitted to the dev timing *(needs approval)* |
+| `npm run voice:final -- <slug>` | Final voice-over (OpenAI or ElevenLabs, paid) → `public/<slug>/vo.wav`, fitted to the dev timing *(needs approval)* |
 | `npm run voice:list` | Lists the English `say` voices installed |
 | `npm run vo-timing -- <slug\|audio>` | Sentence timings of a *recorded* voice-over, found from its silences |
 | `npm run captions -- <slug> [--dev]` | Caption files `out/<slug>/<style>/captions.srt` (platforms) and `captions.vtt` (web page) from the voice's timing file: one-line cues timed to the narration. Free |
@@ -82,7 +82,7 @@ src/
 platforms.json           orientations, platforms, safe areas, resolutions (4K for YouTube)
 public/<slug>/           vo-dev.wav / vo.wav (+ .timing.json) and any assets for that video
 scripts/                 new-video, storyboard (review/approve gate), render, contact-sheet, tts (dev/final voice), vo-timing, captions
-tts.config.json          voice settings (dev: macOS say · final: OpenAI)
+tts.config.json          voice settings (dev: macOS say · final: OpenAI or ElevenLabs)
 docs/                    storyboard, style guide, components, workflow, voice-over, platforms
 .claude/skills/make-video/  the Claude Code skill: "Make a video about X"
 out/<slug>/<style>/      renders (git-ignored): master.mp4, youtube.mp4, tiktok.mp4, …, web.mp4 + web.jpg, captions.srt/.vtt, draft.mp4
@@ -98,10 +98,10 @@ Narration comes from the `VO` lines of each video's `storyboard.md` in two stage
 
 ```bash
 npm run voice:dev -- <slug>      # macOS say: free and instant; prints each beat's start frame for timing
-npm run voice:final -- <slug>    # OpenAI TTS once the cut is locked; fitted to the dev timing
+npm run voice:final -- <slug>    # paid TTS once the cut is locked; fitted to the dev timing
 ```
 
-The final stage needs `OPENAI_API_KEY` in `.env` (copy `.env.example`). Voices, delivery instructions and pacing are set in `tts.config.json`. See **[docs/voice-over.md](docs/voice-over.md)**.
+The final stage needs `OPENAI_API_KEY` or `ELEVENLABS_API_KEY` (for the engine in use) in `.env` (copy `.env.example`). Voices, delivery instructions and pacing are set in `tts.config.json`. See **[docs/voice-over.md](docs/voice-over.md)**.
 
 ## Licence note
 

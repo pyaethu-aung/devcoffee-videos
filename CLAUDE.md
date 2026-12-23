@@ -8,7 +8,7 @@ Use the **`make-video` skill** (`.claude/skills/make-video/SKILL.md`). It trigge
 ## Step 0, always: the storyboard gate
 **Before writing scenes, rendering, or calling a TTS engine, the video's text storyboard must be approved by the user.**
 1. Write or update `src/videos/<slug>/storyboard.md` (format: `docs/storyboard.md`).
-2. Run `npm run storyboard -- <slug>` and show the user the printed storyboard, including its warnings and the OpenAI character count.
+2. Run `npm run storyboard -- <slug>` and show the user the printed storyboard, including its warnings and the voice character count.
 3. **Stop and wait.** Iterate on the file with the user until they explicitly approve it.
 4. Run `npm run storyboard -- <slug> --approve` **only after the user says so in this conversation**. Never approve on your own, and never use `--force` unless the user asks for it.
 5. If the storyboard changes after approval (yours or theirs), it needs approval again. Show the diff and ask.
@@ -20,7 +20,7 @@ Use the **`make-video` skill** (`.claude/skills/make-video/SKILL.md`). It trigge
 - `docs/storyboard.md`: the storyboard format, checks, and approval gate.
 - `docs/platforms.md`: orientations, platforms, resolutions (4K for YouTube), safe areas, uploading.
 - `docs/workflow.md`: the steps for a new video.
-- `docs/voice-over.md`: dev voice (macOS `say`), final voice (OpenAI TTS), timing fit, settings.
+- `docs/voice-over.md`: dev voice (macOS `say`), final voice (OpenAI or ElevenLabs), timing fit, settings.
 - `src/videos/_template/` (catalog), `src/videos/_template-whiteboard/` and `src/videos/_template-playful/`: the starters videos are copied from (beat-relative timing, canvas-relative layout).
 
 ## Commands
@@ -33,7 +33,8 @@ npm run typecheck
 npm run draft -- <slug>                       # half-res render → out/<slug>/<style>/draft.mp4
 npm run sheet -- <slug> [--times 1,5.5,9]     # contact sheet → out/<slug>/<style>/draft-sheet.png (then READ the image; --platform instagram for that file)
 npm run voice:dev -- <slug>                   # macOS say → public/<slug>/vo-dev.wav + exact beat frames (free)
-npm run voice:final -- <slug>                 # OpenAI TTS → public/<slug>/vo.wav, fitted to dev timing (PAID)
+npm run voice:final -- <slug>                 # OpenAI or ElevenLabs → public/<slug>/vo.wav, fitted to dev timing (PAID)
+npm run voice:final -- <slug> --sample [--engine elevenlabs] [--voice <id>] [--only 1,2]   # try a voice → out/<slug>/voice-samples/ (PAID)
 npm run vo-timing -- <slug>                   # timings of a human-recorded VO (silence detection)
 npm run captions -- <slug>                    # caption files → out/<slug>/<style>/captions.srt (+ .vtt for the web) from the voice timing (free; upload with every platform file)
 npm run render -- <slug> --platform all       # final → out/<slug>/<style>/<platform>.mp4 for all 5 platforms (YouTube 4K) + web (720p, poster, .vtt)
@@ -48,7 +49,7 @@ npm run render -- <slug>                      # master only → out/<slug>/<styl
 5. **Safe area.** Author against the **master** safe box only: portrait y 120–1640, x 60–960; landscape y 60–1020, x 96–1824, at the camera's zoom (`screen y = H/2 + (worldY − camY) × z`). Platform safe areas are applied automatically at render time (`platforms.json`). **Never edit scenes per platform.**
 6. **Colour meaning is fixed.** Blue = data/added, green = function/success/fix, red = failure/verdict, ink2 = secondary or links. Playful has its own fixed table (green = set/yes, red = no, amber = maybe; `docs/style-playful.md`).
 7. **`storyboard.md` is the single source** for beats, narration (`- VO:`, the text that gets spoken; ≤ 3 words/s, numbers written as words), on-screen sentences, drawings and camera. The scenes must match the approved storyboard. If building shows a beat won't work, propose a storyboard change; don't drift silently.
-8. **Voice: dev first, final last.** Time the video against `vo-dev.timing.json` (macOS `say`). Run `voice:final` (OpenAI, costs money) only when the user says the cut is locked or asks for it. Never print or commit `OPENAI_API_KEY`.
+8. **Voice: dev first, final last.** Time the video against `vo-dev.timing.json` (macOS `say`). Run `voice:final` (costs money, also with `--sample`) only when the user says the cut is locked or asks for it. Never print or commit `OPENAI_API_KEY` or `ELEVENLABS_API_KEY`.
 9. **No repeated spending.** One storyboard, one voice (`voice:final` once, cached), one scene set per video. Platform files come only from `npm run render -- <slug> --platform all`. Review the master sheet plus one strict platform (`instagram`), not every file. Never regenerate the voice or rebuild scenes for a platform. Details: `docs/platforms.md`.
 
 ## Workflow expectations

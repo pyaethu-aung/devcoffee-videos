@@ -8,7 +8,7 @@ Every video starts as a **text storyboard**: `src/videos/<slug>/storyboard.md`. 
 | `npm run voice:dev` (free, takes seconds; useful for hearing the script) | no |
 | Building the scenes (writing code, which costs Claude tokens) | **yes, by rule** (CLAUDE.md) |
 | `npm run draft`, `npm run render` | **yes, enforced** |
-| `npm run voice:final` (paid OpenAI) | **yes, enforced** |
+| `npm run voice:final` (paid TTS) | **yes, enforced** |
 
 ## The loop
 
@@ -71,7 +71,7 @@ Rules the parser relies on:
 | Gaps or overlaps between beats, total far from the length target | warning |
 | Beat without `Draw` or `Camera`, empty topic or key takeaway | warning |
 
-It also prints the total length in seconds and frames, the overall narration pace, and **how many characters the final OpenAI voice will send**, so you can estimate the cost before paying.
+It also prints the total length in seconds and frames, the overall narration pace, and **how many characters the final voice will send**, so you can estimate the cost before paying.
 
 ## Reviewing: what to look for
 
