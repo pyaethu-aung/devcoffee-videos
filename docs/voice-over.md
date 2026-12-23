@@ -13,7 +13,7 @@ Both files sit side by side. Drafts use the dev voice and the final render uses 
 
 1. **One storyboard beat = one audio clip.** Its `VO` lines are joined, and `*emphasis*` and backticks are removed before the text is spoken. (Older videos with a numbered `vo-script.md` still work.)
 2. The clips are trimmed of silence at both ends and placed in order: each beat starts at **its storyboard time**, or later if the previous clip (plus a `pauseSec` 1.0 s pause) is still running, and the track is at least as long as the storyboard. So the storyboard's beat lengths are the minimum time the visuals get (calm pacing); a long line can only push things later. The whole track is then normalised for loudness (`loudnessLUFS`, aiming for about −14 LUFS, YouTube's level; a track with lots of pauses measures around −15).
-3. Because the script builds the track itself, **the timing file holds the exact start and end frame of every beat**, so there's nothing to detect:
+3. Because the script builds the track itself, **the timing file holds the exact start and end frame of every beat**, so there's nothing to detect. When a beat's VO has `*highlights*`, the beat also gets a `caption` field with them kept (playful's burned-in captions show them in pink). Word times inside a beat are estimated from its length (`useWordAt`):
 
 ```json
 { "totalFrames": 1275, "beats": [ { "n": 1, "startFrame": 8, "endFrame": 113, "text": "Is this username taken? …" }, … ] }

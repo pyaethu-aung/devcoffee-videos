@@ -30,7 +30,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {readStoryboard, requireApproved, spokenText} from './lib/storyboard.mjs';
+import {captionText, readStoryboard, requireApproved, spokenText} from './lib/storyboard.mjs';
 
 const FPS = 30;
 const MIN_GAP = 0.35; // seconds of silence always kept between beats
@@ -103,7 +103,7 @@ const parseScript = (md) => {
 };
 const sb = readStoryboard(slug);
 const beats = sb
-  ? sb.beats.map((b) => ({n: b.n, text: spokenText(b)})).filter((b) => b.text && !/^…+$/.test(b.text))
+  ? sb.beats.map((b) => ({n: b.n, text: spokenText(b), caption: captionText(b)})).filter((b) => b.text && !/^…+$/.test(b.text))
   : fs.existsSync(scriptFile)
     ? parseScript(fs.readFileSync(scriptFile, 'utf8'))
     : die(`Not found: src/videos/${slug}/storyboard.md`);
@@ -228,7 +228,7 @@ clips.forEach((c, i) => {
     start = Math.max(t, sbFrom(c.n) + (i === 0 ? (cfg.leadInSec ?? 0.25) : 0));
   }
   const len = c.d / tempo;
-  placed.push({n: c.n, text: c.text, file: c.file, tempo, startSec: start, endSec: start + len});
+  placed.push({n: c.n, text: c.text, caption: c.caption, file: c.file, tempo, startSec: start, endSec: start + len});
   t = start + len + (cfg.pauseSec ?? 0.8);
 });
 const lastEnd = placed[placed.length - 1].endSec;
@@ -253,7 +253,7 @@ const timing = {
   slug, mode, engine: eng.engine, voice: eng.voice ?? null, model: eng.model ?? null, fps: FPS,
   fittedToDev: !!fitTo, totalSec: +total.toFixed(3), totalFrames: fr(total),
   beats: placed.map((p) => ({
-    n: p.n, text: p.text, startSec: +p.startSec.toFixed(3), endSec: +p.endSec.toFixed(3),
+    n: p.n, text: p.text, ...(p.caption && p.caption !== p.text ? {caption: p.caption} : {}), startSec: +p.startSec.toFixed(3), endSec: +p.endSec.toFixed(3),
     startFrame: fr(p.startSec), endFrame: fr(p.endSec), tempo: +p.tempo.toFixed(3),
   })),
 };

@@ -1,0 +1,37 @@
+{
+  "style": "playful",
+  "beats": [
+    {
+      "n": 1,
+      "caption": "You have *millions* of users. How do you quickly check if a username is *taken?*"
+    },
+    {
+      "n": 2,
+      "caption": "Use a *Bloom filter:* a small *bit array.* To add a name, hash it with *three* different hash functions and set those bits to *one.*"
+    },
+    {
+      "n": 3,
+      "caption": "To *check* a name, look at the same bits. If at least one bit is *zero,* it's *definitely not* there."
+    },
+    {
+      "n": 4,
+      "caption": "If they're all *one,* it's *probably* there. But it could be a *false positive.*"
+    },
+    {
+      "n": 5,
+      "caption": "Tradeoff one: you can't *remove* a name, since names *share* bits. A *counting* Bloom filter can, but uses more memory."
+    },
+    {
+      "n": 6,
+      "caption": "Tradeoff two: *memory* versus *errors.* Ten bits per name keeps errors around *one percent.*"
+    },
+    {
+      "n": 7,
+      "caption": "*Cassandra,* *HBase* and *RocksDB* use one to skip *disk reads.* When it says *no,* it's right."
+    },
+    {
+      "n": 8,
+      "caption": "Follow for more *system design.*"
+    }
+  ]
+}

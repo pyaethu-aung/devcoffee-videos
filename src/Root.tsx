@@ -4,7 +4,7 @@ import {Avatar, Banner} from './brand/Brand';
 import {FPS, canvasOf} from './style';
 import {TEMPLATES, VIDEOS} from './videos';
 import type {VideoDef} from './videos/types';
-import {defaultVoice, metadataFor} from './timing';
+import {defaultVoice, metadataFor, voiceFolderOf} from './timing';
 
 const comp = (v: VideoDef) => {
   const {width, height} = canvasOf(v.orientation ?? 'portrait');
@@ -18,7 +18,7 @@ const comp = (v: VideoDef) => {
     fps={FPS}
     width={width}
     height={height}
-    defaultProps={{voiceover: defaultVoice(v.id), timing: null, platform: 'master'}}
+    defaultProps={{voiceover: defaultVoice(voiceFolderOf(v)), timing: null, platform: 'master'}}
   />
   );
 };

@@ -1,11 +1,12 @@
 # Style guide: rules for every video
 
-This project has two styles. Every video uses exactly one, and all videos share the rules on this page.
+This project has three styles. Every video uses exactly one, chosen when it is created (catalog unless the user asks for another), and all videos share the rules on this page. **Playful** breaks a few of them on purpose; its exceptions are listed in [style-playful.md](style-playful.md#exceptions-to-the-shared-rules).
 
 | Style | Looks like | Choose with | Guide |
 |---|---|---|---|
 | **catalog** (default) | clean white grid paper, heavy display headlines, crisp cards with soft shadows, tiles that fill with colour | `npm run new -- <slug>` | [style-catalog.md](style-catalog.md) |
 | **whiteboard** | dry-erase marker on an off-white board, hand-drawn wobbling lines | `npm run new -- <slug> --style whiteboard` | [style-whiteboard.md](style-whiteboard.md) |
+| **playful** | cream dot paper, chunky outlined cards, candy colours, characters, hard cuts between scenes, burned-in captions | `npm run new -- <slug> --style playful` | [style-playful.md](style-playful.md) |
 
 ## 1. Structure: one world, one camera
 - A video is one continuous **world**. Each part of the story gets an **area** about one screen in size.
@@ -40,7 +41,7 @@ Viewers must be able to follow every change. Too much movement at once confuses 
 - **Highlight one key word** per sentence with `*asterisks*`, or none. Never two.
 - **Nothing smaller than 30 px.** People watch this on a phone.
 
-## 4. Colour meaning (fixed across both styles)
+## 4. Colour meaning (fixed within each style)
 | Meaning | catalog | whiteboard |
 |---|---|---|
 | default text and outlines | `K.ink` | `C.ink` |
@@ -49,6 +50,8 @@ Viewers must be able to follow every change. Too much movement at once confuses 
 | failure, warning, verdict | `K.red` | `C.red` |
 | success, the fix (catalog: sparingly) | `K.green` | `C.green` |
 | the one highlighted word | `K.yellow` | `C.hl` |
+
+Playful has its own table in [style-playful.md](style-playful.md#colour-meaning): green marks a set slot or a yes, red a no, amber a maybe.
 
 Never write hex or rgba values in a video. If you need a new shade, add a token to the style.
 

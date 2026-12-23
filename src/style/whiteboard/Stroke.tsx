@@ -1,9 +1,9 @@
 import React from 'react';
 import {useCurrentFrame} from 'remotion';
 import {evolvePath} from '@remotion/paths';
-import {C, STROKE} from '../theme';
+import {C, STROKE} from './theme';
 import {life, prog} from '../motion';
-import {boil, roughArrow} from '../sketch';
+import {boil, roughArrow} from './sketch';
 
 /** Marker stroke that draws itself. `p` = 0..1 drawn. SVG only. */
 export const Stroke: React.FC<{

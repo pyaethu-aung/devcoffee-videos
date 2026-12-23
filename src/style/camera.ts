@@ -2,7 +2,7 @@
    A video is a single tall world; the camera travels across it.
    Key {f, x, y, z}: at frame f the screen centre shows world point (x, y) at zoom z.
    Between keys the camera eases (inOut cubic); two equal keys = a hold. */
-import {MOTION} from './theme';
+import {BASE_MOTION as MOTION} from './base';
 import {inOutE, lerp} from './motion';
 
 export type CamKey = {f: number; x: number; y: number; z: number};

@@ -1,6 +1,6 @@
 import React from 'react';
 import {useCurrentFrame, useVideoConfig} from 'remotion';
-import {BOARD, FONT} from '../theme';
+import {BOARD, FONT} from './theme';
 import {rnd} from '../motion';
 
 /** Default faint "ghost" scribbles on the board. Pass topic words per video. */

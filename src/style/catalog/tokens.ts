@@ -10,7 +10,7 @@ import {loadFont as loadArchivoVar} from '@remotion/google-fonts/Archivo';
 import {loadFont as loadInter} from '@remotion/google-fonts/Inter';
 import {loadFont as loadCaveat} from '@remotion/google-fonts/Caveat';
 import {loadFont as loadMono} from '@remotion/google-fonts/JetBrainsMono';
-import {alpha} from '../theme';
+import {alpha} from '../base';
 
 /* ---------- fonts ----------
    display = tags, stamps, bar numbers · headline = the beat's sentence (KFONT.headlineWeight) · ui = small caps labels, panel text · hand = blue handwritten notes · mono = data */

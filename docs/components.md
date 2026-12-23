@@ -1,6 +1,6 @@
 # Components and helpers
 
-Everything here is exported from `src/style`. There are two families: **catalog** (the default; see [the catalog section](#catalog-style-default)) and **whiteboard** (the rest of this page). A video uses one family's shell and objects; the camera, timing and motion helpers are shared. Inside a video, import it like this:
+Everything here is exported from `src/style`. There are three families: **catalog** (the default; see [the catalog section](#catalog-style-default)), **playful** ([the playful section](#playful-style)) and **whiteboard** (the rest of this page). A video uses one family's shell and objects; the camera, timing, voice and motion helpers are shared (`src/style/base.ts`, `motion.ts`, `camera.ts`, `voice.tsx`, `format.ts`). Each style lives in its own folder: `src/style/whiteboard/`, `src/style/catalog/`, `src/style/playful/`. Inside a video, import it like this:
 
 ```ts
 import {Say, Note, Box, Arrow, C, TYPE, prog, life} from '../../../style'; // from src/videos/<slug>/scenes/
@@ -53,7 +53,7 @@ A transparent SVG the size of the whole world. Put SVG components inside it. Use
 | `Ring` | `cx, cy, rx, ry, at, out?, seed, color=C.red` | Marker circle around the culprit |
 | `CrossGlyph` | `size=20, color, w` | Static ✗. Wrap it in `<g transform>` to animate it |
 
-## Path generators (`sketch.ts`)
+## Path generators (`whiteboard/sketch.ts`)
 
 `roughLine`, `roughRect`, `roughEllipse` and `roughArrow` return SVG path strings that wobble deterministically. Always include `boil(f)` in the seed (`'box' + boil(f)`) so the line "boils" like hand animation.
 
@@ -69,13 +69,13 @@ A transparent SVG the size of the whole world. Put SVG components inside it. Use
 | `outE, inE, inOutE, backE, quadIn, linear` | Easing curves |
 | `sec(s)` | Seconds → frames |
 
-## Tokens (`theme.ts`)
+## Tokens
 
-`FORMAT/W/H/FPS`, `FONT`, `C`, `alpha()`, `TINT`, `TYPE`, `STROKE`, `SKETCH`, `MOTION`, `BOARD` and `SAFE` are documented in [style-whiteboard.md](style-whiteboard.md). Catalog tokens (`K`, `KSURF`, `KFONT`, `KTYPE`, `KMOTION`) are in [style-catalog.md](style-catalog.md).
+Shared (`base.ts`): `FORMAT/W/H/FPS`, `sec()`, `alpha()`, `SAFE`. Whiteboard (`whiteboard/theme.ts`): `FONT`, `C`, `TINT`, `TYPE`, `STROKE`, `SKETCH`, `MOTION`, `BOARD`, documented in [style-whiteboard.md](style-whiteboard.md). Catalog (`catalog/tokens.ts`): `K`, `KSURF`, `KFONT`, `KTYPE`, `KMOTION`, in [style-catalog.md](style-catalog.md). Playful (`playful/tokens.ts`): `P`, `PTINT`, `PCHAR`, `PFONT`, `PTYPE`, `PLINE`, `PMOTION`, in [style-playful.md](style-playful.md).
 
 ## Promoting a component
 
-If a video builds something that a second topic would want (a hash ring, a queue, a load balancer, a B-tree node), move it into `src/style/components/`. Then export it from `src/style/index.ts`, add a row here, and make the original video import it. Anything that only one video uses stays in that video's `scenes/` folder.
+If a video builds something that a second topic would want (a hash ring, a queue, a load balancer, a B-tree node), move it into its style's folder (`src/style/<style>/`). Then export it from `src/style/index.ts` (or the style's `index.ts`), add a row here, and make the original video import it. Anything that only one video uses stays in that video's `scenes/` folder.
 
 ## Catalog style (default)
 
@@ -104,3 +104,45 @@ The shell: white grid paper (moves with the camera), two soft glows drifting slo
 | `<DbIcon x y size?>` | clean line-drawn database | centre-anchored |
 | `<Line x1 y1 x2 y2 at dur? color? head? dashed?>` | straight connector that draws itself | |
 | `<Dot x1 y1 x2 y2 at dur?>` | a dot travelling along a path (hash, request, packet) | |
+
+## Playful style
+
+Cream dot paper, chunky outlined cards, characters, hard cuts and burned-in captions. Rules and exceptions: [style-playful.md](style-playful.md). Names carry a `P` prefix. Coordinates are **screen** pixels of the canvas (there is no camera); `(x, y)` is an object's centre unless noted. Every object pops in at `at` with a small overshoot and holds still.
+
+### `<PlayfulVideo {...props} captions?>`
+The shell: cream dot paper, the platform safe-area fit, burned-in captions from the voice timing and the voice-over. Children are scenes. `captions={false}` turns captions off; `captions={{n: 'text with *highlights*'}}` overrides a beat's caption text.
+
+### Scenes and text
+| Component | Props | Notes |
+|---|---|---|
+| `PScene` | `from, to, children` | Children exist only in `[from, to)`: scenes switch with a hard cut |
+| `PTitle` | `text, at, y?` | Small bold title at the top; fades in at `at` |
+| `PHint` | `text, at, out?, x, y` | Small grey line ("all bits start at 0") |
+| `PNote` | `text, x, y, at, light?` | Black mono pill with a short fact (`light`: white card) |
+
+### Objects
+| Component | Props | Notes |
+|---|---|---|
+| `PCard` | `at, out?, x, y, w, h, fill?, children` | Chunky white card; children are positioned inside it |
+| `PName` | `text, at, out?, x, y, fill?` | A quoted name chip: "alice". `fill={P.yellow}` for a second item |
+| `PBits` | `layout, n, at, label?, slot?(i)` | A card of slots in rows. `slot(i)` returns `{on?, flipAt?, offAt?, ring?, ringAt?}`: green "1" once flipped, back to "0" from `offAt`, a coloured ring to point at one |
+| `pbitsLayout` | `{x, y, n, cols, cell=104, gap=10}` | Where the card and each slot sit (`slot(i)`, `center(i)`, `top(i)`, `w`, `h`); use it for cables. `(x, y)` = card's top-left |
+| `PCounter` | `x, y, at, to, dur, unit?, from?` | Black pill whose number counts up ("10,000,000 users") |
+| `PBadge` | `x, y, at, text='?', size=110` | Yellow round badge |
+| `PBanner` | `text, x, y, at, color=P.red, rotate=-4, small?` | Tilted verdict banner that slams in ("DEFINITELY NOT"; amber "PROBABLY YES"); `small` for a tag ("SLOW") |
+| `PBar` | `x, y, w, value, max, label, valueText, at, fill?, hlAt?, hlColor=P.yellow` | Chunky horizontal bar for comparing amounts: label above ("1 % errors"), value inside ("9.6 bits"), length `value / max` of `w`, grows out over `PMOTION.bar`; turns `hlColor` from `hlAt`. `(x, y)` = left end, vertical centre |
+| `PSummary` | `title, sub?, tone, x, y, at, w=620` | Tinted card with a rule and a small line under it (`tone`: green, yellow, red, blue) |
+| `PSignup` | `x, y, at, typed, typeAt, typeDur=30, checkAt?, title?, field?` | "Create account" form: the field types `typed`, then a "checking..." spinner |
+| `PPop` | `at, out?, x, y, rotate?, children` | Pops any child in (and out) |
+
+### Characters
+| Component | Props | Notes |
+|---|---|---|
+| `PHash` | `x, y, color, label, at, hopAt?, look?, seed?` | Round character with googly eyes ("h1"); blinks, hops at `hopAt`, looks toward `look`. Colours in order: `PCHAR` |
+| `PCable` | `from, to, color, at, out?` | Curved cable from a character to a slot, drawn out over `PMOTION.cable` frames; fades at `out` |
+| `PDatabase` | `x, y, size=300, at, stressAt?` | Orange database with a face; stressed (squint, zigzag mouth, sweat) from `stressAt` |
+| `PBubble` | `text, at, dur=40, from, to, fill?, stay?` | Small speech bubble that flies across once ("taken?"); `stay`: it stops at `to` and stays (a request stopped there) |
+
+### Helpers
+`ppop(f, at, fps, config?)` (the pop spring, 0 → 1 with overshoot) and `pchunky(fill?)` (the outlined surface as CSS). Word timing for any style: `useWordAt(beat, 'word', fallback)` gives the frame a word is spoken, `useWords(beat)` the timed words, `timeWords(text, start, end)` the same for any text.
+

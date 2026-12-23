@@ -1,6 +1,6 @@
 import React from 'react';
 import {interpolate, useCurrentFrame} from 'remotion';
-import {C, FONT, MOTION, TYPE} from '../theme';
+import {C, FONT, MOTION, TYPE} from './theme';
 import {life, outE, prog} from '../motion';
 
 /**

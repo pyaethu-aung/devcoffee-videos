@@ -10,7 +10,7 @@ These are the steps from a topic to a finished MP4. The starter (`src/videos/_te
 npm run new -- consistent-hashing "Consistent hashing" --seconds 45
 ```
 
-Add `--landscape` for a 16:9 regular video (the default is portrait 9:16), and `--style whiteboard` for the hand-drawn style (the default is catalog). `--seconds` is optional (default 45). It only sets the length target and the length used before a voice exists. After that, the length follows the voice.
+Add `--landscape` for a 16:9 regular video (the default is portrait 9:16), `--style whiteboard` for the hand-drawn style and `--style playful` for the playful style (the default is catalog). `--seconds` is optional (default 45). It only sets the length target and the length used before a voice exists. After that, the length follows the voice.
 
 This creates `src/videos/consistent-hashing/` from the starter template (including a `storyboard.md` to fill in) and creates `public/consistent-hashing/` for its audio. The slug becomes the composition id and the name of the output file.
 
@@ -59,7 +59,7 @@ npm run dev     # Remotion Studio → videos/<slug>; scrub with the timeline
 ```bash
 npm run typecheck
 npm run draft -- <slug>          # half resolution, about 40 s
-npm run sheet -- <slug>          # out/<slug>-draft-sheet.png: 24 frames on one image
+npm run sheet -- <slug>          # out/<slug>/<style>/draft-sheet.png: 24 frames on one image
 npm run sheet -- <slug> --times 5.2,11,16.3   # or specific moments
 ```
 
@@ -86,13 +86,13 @@ A recorded human voice also works: save it as `public/<slug>/vo.wav` and re-time
 ## 6. Final render
 
 ```bash
-npm run render -- <slug> --platform all   # one file per platform: out/<slug>-<platform>.mp4 (YouTube in 4K) + web file for a blog
-npm run render -- <slug>                  # master only: out/<slug>.mp4
+npm run render -- <slug> --platform all   # one file per platform: out/<slug>/<style>/<platform>.mp4 (YouTube in 4K) + web file for a blog
+npm run render -- <slug>                  # master only: out/<slug>/<style>/master.mp4
 npm run render -- <slug> --silent         # ignore the voice-over
-npm run captions -- <slug>                # caption files: out/<slug>.srt + .vtt (free, from the voice timing)
+npm run captions -- <slug>                # caption files: out/<slug>/<style>/captions.srt + .vtt (free, from the voice timing)
 ```
 
-Check the master and one strict platform: `npm run sheet -- <slug>-instagram`. The fit is automatic, so nothing else needs reviewing. Platforms, resolutions and upload notes are in [platforms.md](platforms.md).
+Check the master and one strict platform: `npm run sheet -- <slug> --platform instagram`. The fit is automatic, so nothing else needs reviewing. Platforms, resolutions and upload notes are in [platforms.md](platforms.md).
 
 Put "Narration: AI-generated voice" in the YouTube description (see [voice-over.md](voice-over.md#final-voice-openai-tts)).
 

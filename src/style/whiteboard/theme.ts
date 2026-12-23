@@ -3,21 +3,12 @@
    Every look-and-feel value for every video lives in this file.
    Change a value here and every video picks it up on the next render.
    Rules for using these tokens: docs/style-whiteboard.md (shared rules: docs/style-guide.md)
+   Shared values (FPS, sec, alpha, SAFE) live in src/style/base.ts.
    ===================================================================== */
 import {loadFont as loadKalam} from '@remotion/google-fonts/Kalam';
 import {loadFont as loadCaveat} from '@remotion/google-fonts/Caveat';
 import {loadFont as loadMono} from '@remotion/google-fonts/JetBrainsMono';
-
-/* ---------- output format ----------
-   Orientations, platforms, safe areas and resolutions live in /platforms.json (see src/style/format.ts).
-   W/H below are the PORTRAIT authoring canvas; landscape videos use 1920×1080. Inside components, read the
-   real canvas with useVideoConfig(). */
-export const FPS = 30;
-export const FORMAT = {width: 1080, height: 1920, fps: FPS} as const;
-export const W = FORMAT.width;
-export const H = FORMAT.height;
-/** seconds → frames */
-export const sec = (s: number) => Math.round(s * FPS);
+import {BASE_MOTION, alpha} from '../base';
 
 /* ---------- fonts ----------
    marker = headlines/sentences · note = handwritten annotations · mono = data, bits, code, ids */
@@ -40,12 +31,6 @@ export const C = {
   green: '#1E9E61',
   hl: 'rgba(255, 210, 0, 0.55)',
 } as const;
-
-/** hex colour → rgba() with the given alpha */
-export const alpha = (hex: string, a: number) => {
-  const n = parseInt(hex.replace('#', ''), 16);
-  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
-};
 
 /** standard tints (marker fill inside boxes) */
 export const TINT = {
@@ -84,11 +69,7 @@ export const MOTION = {
   wordStagger: 3, // frames between words in <Say>
   wordIn: 12, // frames for one word to land
   highlightIn: 10, // frames for the highlighter swipe
-  fadeOut: 8,
-  /** camera motion blur: pixels/frame below this stay crisp */
-  blurThreshold: 10,
-  blurGain: 0.45,
-  blurMax: {x: 30, y: 60},
+  fadeOut: BASE_MOTION.fadeOut,
 } as const;
 
 /* ---------- board surface ---------- */
@@ -101,8 +82,3 @@ export const BOARD = {
   vignette: 'rgba(40,50,70,0.16)',
 } as const;
 
-/* ---------- layout ----------
-   Author every video against the MASTER safe box of its orientation (platforms.json → master):
-   portrait  y 120–1640, x 60–960   ·   landscape y 60–1020, x 96–1824.
-   Platform files are fitted into each platform's own safe box automatically at render time. */
-export const SAFE = {top: 120, bottom: 1640, left: 60, right: 960} as const; // portrait master

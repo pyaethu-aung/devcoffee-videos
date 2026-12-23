@@ -1,14 +1,14 @@
 ---
 name: make-video
-description: Make a whiteboard-style system-design YouTube Short in this Remotion project, from a topic to a finished MP4. Use when the user asks to make, create or produce a video or Short about a topic (e.g. "Make a video about consistent hashing", "/make-video rate limiting"), or to continue, re-time or finish one that's in progress. Storyboard first, with the user's approval before any build, render or paid voice.
-argument-hint: <topic or slug> [--landscape] [--seconds N]
+description: Make a system-design YouTube Short (catalog, whiteboard or playful style) in this Remotion project, from a topic to a finished MP4. Use when the user asks to make, create or produce a video or Short about a topic (e.g. "Make a video about consistent hashing", "/make-video rate limiting"), or to continue, re-time or finish one that's in progress. Storyboard first, with the user's approval before any build, render or paid voice.
+argument-hint: <topic or slug> [--landscape] [--seconds N] [--style whiteboard|playful]
 ---
 
 # Make a video
 
 Topic or video from the user: **$ARGUMENTS**
 
-You produce one video in one of the house styles: **catalog** (default) or **whiteboard** (only if the user asks for hand-drawn). The work runs in three phases with **hard stops**: the user must reply before you continue past each one. Read these before starting: `CLAUDE.md` (hard rules), `docs/style-guide.md` (shared rules, **pacing**), the style's guide (`docs/style-catalog.md` or `docs/style-whiteboard.md`), `docs/components.md`, `docs/storyboard.md`. Use the starter (`src/videos/_template/`, or `_template-whiteboard/`) as the structural starting point.
+You produce one video in one of the house styles: **catalog** (default), **whiteboard** (only if the user asks for hand-drawn) or **playful** (only if the user asks for it, or for characters, cartoon-style or burned-in captions). Don't ask which style; use catalog unless the user names another. The work runs in three phases with **hard stops**: the user must reply before you continue past each one. Read these before starting: `CLAUDE.md` (hard rules), `docs/style-guide.md` (shared rules, **pacing**), the style's guide (`docs/style-catalog.md`, `docs/style-whiteboard.md` or `docs/style-playful.md`, which also lists the shared rules playful breaks), `docs/components.md`, `docs/storyboard.md`. Use the style's starter (`src/videos/_template/`, `_template-whiteboard/` or `_template-playful/`) as the structural starting point.
 
 ## Phase 0: where are we?
 
@@ -18,7 +18,7 @@ You produce one video in one of the house styles: **catalog** (default) or **whi
 
 ## Phase 1: storyboard (cheap; no code, no renders)
 
-1. `npm run new -- <slug> "<Title>"` (add `--landscape` for 16:9, `--style whiteboard` for hand-drawn). Add `--seconds N` only if the user asked for a length; the default is 45.
+1. `npm run new -- <slug> "<Title>"` (add `--landscape` for 16:9, `--style whiteboard` for hand-drawn, `--style playful` for playful). Add `--seconds N` only if the user asked for a length; the default is 45.
 2. Write the content of `src/videos/<slug>/storyboard.md` (format: `docs/storyboard.md`):
    - **Brief:** topic, audience, a one-sentence key takeaway, length target, the one diagram that carries the story, **facts to verify with sources**, and the world map (zones about 1900 px tall stacked down the board).
    - **Beats** follow the outline in `docs/workflow.md`: hook → mechanism → (happy path) → the catch → tradeoff → real world plus a close that echoes the hook. Usually 5–7 beats.
@@ -36,7 +36,7 @@ You produce one video in one of the house styles: **catalog** (default) or **whi
 2. Plan the zones and layout constants against the **master** safe box: portrait y 120–1640, x 60–960; landscape y 60–1020, x 96–1824, with `screen y = H/2 + (worldY − camY) × z`. Platform overlays are handled automatically at render time; never adapt scenes per platform.
 3. Write the scenes in `src/videos/<slug>/scenes/` (one per zone or group of zones) and the camera in `index.tsx`:
    - **Time everything from beats:** `const {start: s} = useBeat(n, {start: sec(a), end: sec(b)})` in scenes, and `beatStart(timing, n, fallback)` for camera keys (see `_template/`). Use frames relative to `s`, never absolute ones. A beat's `<Say>` lands at `s` or up to 6 frames before it.
-   - Use only `src/style` tokens and components. If a component another video could reuse is missing, add it to `src/style/components/`, export it, and document it in `docs/components.md`.
+   - Use only `src/style` tokens and components. If a component another video could reuse is missing, add it to its style's folder (`src/style/<style>/`), export it, and document it in `docs/components.md`.
    - Derive changing state from an event list (pattern in `docs/style-guide.md` §1). Everything must be deterministic.
    - Follow the pacing rules: the camera holds during a beat and glides once to the next area (`KMOTION.camMove`); elements enter one at a time (≥ `KMOTION.gap` apart); start the next headline about 20 frames before the camera lands so no frame is empty. (Whiteboard: draw a link arrow during the move.)
 4. `npm run typecheck`.
@@ -55,9 +55,9 @@ You produce one video in one of the house styles: **catalog** (default) or **whi
 ## Phase 3: final (only when the user says the cut is locked)
 
 1. `npm run voice:final -- <slug>`. It needs `OPENAI_API_KEY` in `.env`; if that's missing, tell the user how to add it (`cp .env.example .env`). Check the table for `at max` or `starts +N f` warnings, and fix by shortening a line (needs storyboard re-approval) or widening the beat.
-2. `npm run render -- <slug> --platform all`, which writes `out/<slug>-<platform>.mp4` for YouTube (4K), TikTok, Instagram, Facebook and Threads, all with the same voice, plus `out/<slug>-web.mp4` (720p, shrunk from the YouTube render) with a poster `.jpg` and `out/<slug>.vtt` for a blog. Meta platforms share one render.
-3. `npm run captions -- <slug>`, which writes `out/<slug>.srt` and `.vtt` from the final voice's timing (free). Skim the printed cues for awkward line breaks.
-4. Run `npm run sheet -- <slug>-instagram` (the strictest safe area) for a last check, and `ffprobe` the YouTube file (4K, 30 fps, H.264 plus AAC). Don't review all five files; the fit is automatic.
+2. `npm run render -- <slug> --platform all`, which writes `out/<slug>/<style>/<platform>.mp4` for YouTube (4K), TikTok, Instagram, Facebook and Threads, all with the same voice, plus `web.mp4` (720p, shrunk from the YouTube render) with a poster `web.jpg` and `captions.vtt` for a blog. Meta platforms share one render.
+3. `npm run captions -- <slug>`, which writes `out/<slug>/<style>/captions.srt` and `.vtt` from the final voice's timing (free). Skim the printed cues for awkward line breaks.
+4. Run `npm run sheet -- <slug> --platform instagram` (the strictest safe area) for a last check, and `ffprobe` the YouTube file (4K, 30 fps, H.264 plus AAC). Don't review all five files; the fit is automatic.
 5. Update `src/videos/<slug>/README.md` (status line) and the videos table in the root `README.md`.
 6. Hand over:
    - the output files (platform, resolution, size) and the caption file

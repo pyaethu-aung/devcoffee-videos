@@ -2,18 +2,22 @@
 /*
   Render a video. Needs an approved storyboard (npm run storyboard -- <slug> --approve) or --force.
 
-    npm run render -- <slug>                         master        → out/<slug>.mp4 (1080p, as authored)
-    npm run render -- <slug> --platform all          every platform → out/<slug>-<platform>.mp4
+    npm run render -- <slug>                         master        → out/<slug>/<style>/master.mp4 (1080p, as authored)
+    npm run render -- <slug> --platform all          every platform → out/<slug>/<style>/<platform>.mp4
     npm run render -- <slug> --platform youtube,tiktok
-    npm run draft  -- <slug> [--platform tiktok]     half-res preview → out/<slug>[-<platform>]-draft.mp4
+    npm run draft  -- <slug> [--platform tiktok]     half-res preview → out/<slug>/<style>/[<platform>-]draft.mp4
+
+  <style> is the video's style (catalog, whiteboard or playful), read from its index.tsx.
+  --style <style> renders the video's style version instead (src/videos/<slug>/<style>/, same voice;
+  scripts/lib/video.mjs).
 
   Platforms come from platforms.json (youtube, tiktok, instagram, facebook, threads, web):
     - each file is the SAME video fitted into that platform's safe area (no scene changes, same voice);
     - YouTube renders at 2× = 4K (2160×3840 portrait / 3840×2160 landscape); the others at 1080p;
     - platforms with identical settings are rendered once and copied (portrait "all" = 3 renders);
     - web (an "encode" platform) is not rendered: it is shrunk from a render with the same safe box
-      (YouTube's, in "all") to 720p, small and fast-starting, with out/<slug>-web.jpg (poster) and
-      out/<slug>.vtt (captions) next to it. --poster <sec> picks the poster frame
+      (YouTube's, in "all") to 720p, small and fast-starting, with web.jpg (poster) and
+      captions.vtt next to it. --poster <sec> picks the poster frame
       (default: half a second after beat 1's narration ends, while the hook holds still).
 
   Voice-over auto-detect (unless --vo <file> or --silent):
@@ -25,23 +29,25 @@ import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {requireApproved} from './lib/storyboard.mjs';
+import {outDirOf, styleArg, videoOf} from './lib/video.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const table = JSON.parse(fs.readFileSync(path.join(root, 'platforms.json'), 'utf8'));
 const args = process.argv.slice(2);
 const has = (n) => args.includes(n);
 const val = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : undefined);
-const VALUE_FLAGS = ['--vo', '--platform', '--poster'];
+const VALUE_FLAGS = ['--vo', '--platform', '--poster', '--style'];
 const slug = args.find((a, i) => !a.startsWith('--') && !VALUE_FLAGS.includes(args[i - 1]));
 if (!slug) {
-  console.error(`Usage: npm run render -- <slug> [--platform <${Object.keys(table.platforms).join('|')}|all>] [--draft] [--vo <file>] [--silent] [--force] [--poster <sec>]`);
+  console.error(`Usage: npm run render -- <slug> [--platform <${Object.keys(table.platforms).join('|')}|all>] [--style <style>] [--draft] [--vo <file>] [--silent] [--force] [--poster <sec>]`);
   process.exit(1);
 }
 const draft = has('--draft');
-requireApproved(slug, {force: has('--force'), action: draft ? 'Draft rendering' : 'Rendering'});
+const video = videoOf(slug, styleArg(args)); // the video itself, or its style version with --style
+requireApproved(video, {force: has('--force'), action: draft ? 'Draft rendering' : 'Rendering'});
 
 /* ---------- orientation (from the video's index.tsx; default portrait) ---------- */
-const indexFile = path.join(root, 'src/videos', slug, 'index.tsx');
+const indexFile = path.join(video.dir, 'index.tsx');
 const src = fs.existsSync(indexFile) ? fs.readFileSync(indexFile, 'utf8') : '';
 const orientation = /ORIENTATION:\s*Orientation\s*=\s*'landscape'|orientation:\s*'landscape'/.test(src) ? 'landscape' : 'portrait';
 const canvas = table.orientations[orientation];
@@ -97,16 +103,19 @@ if (vo && !exists(vo)) {
 }
 
 /* ---------- render ---------- */
+const dir = outDirOf(video); // out/<slug>/<style>
 const outName = (t) =>
-  t.endsWith(SRC) ? `out/${slug}-${baseOf(t)}-src.mp4` : `out/${slug}${t === 'master' ? '' : '-' + t}${draft ? '-draft' : ''}.mp4`;
+  t.endsWith(SRC)
+    ? `${dir}/${baseOf(t)}-src.mp4`
+    : draft ? `${dir}/${t === 'master' ? '' : t + '-'}draft.mp4` : `${dir}/${t}.mp4`;
 const summary = [];
-console.log(`${slug} · ${orientation} ${canvas.width}×${canvas.height} · ${vo ? `voice public/${vo}` : 'silent'} · ${targets.length} output(s), ${groups.size} render(s)\n`);
+console.log(`${video.id} · ${orientation} ${canvas.width}×${canvas.height} · ${vo ? `voice public/${vo}` : 'silent'} · ${targets.length} output(s), ${groups.size} render(s)\n`);
 for (const [key, members] of groups) {
   const {scale} = JSON.parse(key);
   const s = draft ? 0.5 : scale;
   const first = outName(members[0]);
   const props = {voiceover: vo ?? '', platform: baseOf(members[0])};
-  const cli = ['remotion', 'render', slug, first, `--props=${JSON.stringify(props)}`, `--scale=${s}`];
+  const cli = ['remotion', 'render', video.id, first, `--props=${JSON.stringify(props)}`, `--scale=${s}`];
   if (draft) cli.push('--crf=26');
   console.log(`▶ ${members.map((m) => (m.endsWith(SRC) ? `${baseOf(m)} (source, removed after)` : m)).join(' + ')} → ${canvas.width * s}×${canvas.height * s}${s === 2 ? ' (4K)' : ''}`);
   const r = spawnSync('npx', cli, {cwd: root, stdio: 'inherit'});
@@ -143,8 +152,8 @@ for (const t of encTargets) {
   extras.push({t: `${t} poster`, file: poster, res: `${w}×${h}`});
   // captions (.vtt) from the final voice's timing; skipped if there's no final voice yet
   if (fs.existsSync(path.join(root, 'public', slug, 'vo.timing.json'))) {
-    run('node', ['scripts/captions.mjs', slug]);
-    extras.push({t: `${t} captions`, file: `out/${slug}.vtt`, res: ''});
+    run('node', ['scripts/captions.mjs', slug, '--style', video.style]);
+    extras.push({t: `${t} captions`, file: `${dir}/captions.vtt`, res: ''});
   } else console.warn(`⚠ No final voice timing yet: no captions for ${t}. Run npm run captions -- ${slug} after voice:final.`);
   summary.push({t, file, res: `${w}×${h}`});
 }

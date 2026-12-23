@@ -1,8 +1,9 @@
 import React from 'react';
 import {useCurrentFrame} from 'remotion';
-import {C, FONT, STROKE, TINT, TYPE, alpha} from '../theme';
+import {C, FONT, STROKE, TINT, TYPE} from './theme';
+import {alpha} from '../base';
 import {backE, life, prog, quadIn} from '../motion';
-import {boil, roughEllipse, roughLine, roughRect} from '../sketch';
+import {boil, roughEllipse, roughLine, roughRect} from './sketch';
 import {Stroke} from './Stroke';
 
 /**

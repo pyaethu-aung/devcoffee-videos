@@ -1,12 +1,14 @@
-// Parse, hash and gate src/videos/<slug>/storyboard.md — the text storyboard that must be
-// approved before any slow or paid step (draft/final render, OpenAI voice).
+// Parse, hash and gate src/videos/<slug>/storyboard.md (or a style version's
+// src/videos/<slug>/<style>/storyboard.md) — the text storyboard that must be approved before any
+// slow or paid step (draft/final render, OpenAI voice). Functions take a slug or a video from videoOf().
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import {fileURLToPath} from 'node:url';
+import {ROOT, videoOf} from './video.mjs';
 
-export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-export const storyboardPath = (slug) => path.join(ROOT, 'src/videos', slug, 'storyboard.md');
+export {ROOT};
+const asVideo = (v) => (typeof v === 'string' ? videoOf(v) : v);
+export const storyboardPath = (v) => path.join(asVideo(v).dir, 'storyboard.md');
 
 const STATUS_RE = /^Status:.*$/m;
 const BEAT_RE = /^###\s+(\d+)\s*[·.:\-—]\s*(.+?)\s*\(\s*(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)\s*s\s*\)\s*$/;
@@ -61,9 +63,11 @@ export const parseStoryboard = (md) => {
 
 /** the words that get spoken for a beat (emphasis/markdown stripped) */
 export const spokenText = (b) => b.vo.join(' ').replace(/[*_`]/g, '').replace(/\s+/g, ' ').trim();
+/** the VO as captions show it: spoken words with their *highlights* kept (styles with burned-in captions use them) */
+export const captionText = (b) => b.vo.join(' ').replace(/[_`]/g, '').replace(/\s+/g, ' ').trim();
 
-export const readStoryboard = (slug) => {
-  const p = storyboardPath(slug);
+export const readStoryboard = (v) => {
+  const p = storyboardPath(v);
   if (!fs.existsSync(p)) return null;
   const md = fs.readFileSync(p, 'utf8');
   return {md, path: p, ...parseStoryboard(md)};
@@ -73,18 +77,20 @@ export const readStoryboard = (slug) => {
  * Stop unless the storyboard is approved AND unchanged since approval.
  * `--force` (force=true) lets it through with a warning.
  */
-export const requireApproved = (slug, {force = false, action = 'this step'} = {}) => {
-  const sb = readStoryboard(slug);
+export const requireApproved = (v, {force = false, action = 'this step'} = {}) => {
+  const video = asVideo(v);
+  const sb = readStoryboard(video);
+  const name = video.label;
   let problem = null;
-  if (!sb) problem = `No storyboard: src/videos/${slug}/storyboard.md`;
-  else if (sb.status.state !== 'approved') problem = `Storyboard for "${slug}" is not approved yet.`;
-  else if (sb.status.hash !== sb.hash) problem = `Storyboard for "${slug}" changed since it was approved (${sb.status.hash} → ${sb.hash}).`;
+  if (!sb) problem = `No storyboard: ${path.relative(ROOT, storyboardPath(video))}`;
+  else if (sb.status.state !== 'approved') problem = `Storyboard for "${name}" is not approved yet.`;
+  else if (sb.status.hash !== sb.hash) problem = `Storyboard for "${name}" changed since it was approved (${sb.status.hash} → ${sb.hash}).`;
   if (!problem) return sb;
   if (force) {
     console.warn(`⚠ ${problem} Continuing because of --force.`);
     return sb;
   }
   console.error(`✋ ${problem}\n   ${action} is blocked until the storyboard is reviewed.\n` +
-    `   Review:  npm run storyboard -- ${slug}\n   Approve: npm run storyboard -- ${slug} --approve\n   (or pass --force to skip the check)`);
+    `   Review:  npm run storyboard -- ${name}\n   Approve: npm run storyboard -- ${name} --approve\n   (or pass --force to skip the check)`);
   process.exit(2);
 };

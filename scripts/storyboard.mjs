@@ -5,22 +5,32 @@
     npm run storyboard -- <slug>             print the storyboard + checks
     npm run storyboard -- <slug> --approve   mark it approved (locks this exact content)
     npm run storyboard -- <slug> --unapprove back to draft
+    npm run storyboard -- <slug> --style playful   a style version (src/videos/<slug>/playful/storyboard.md)
+
+  A style version shares the video's voice, so its beats and spoken words must match the video's own
+  storyboard (checked here). Its VO may add *highlights* for burned-in captions; they are written to
+  public/<slug>/captions-<style>.json on every run, which the style version's captions read.
 
   Approval stores a hash of the file. Editing the storyboard afterwards makes the approval stale,
   and draft/render/voice:final refuse to run until it is approved again.
 */
 import fs from 'node:fs';
-import {readStoryboard, spokenText} from './lib/storyboard.mjs';
+import path from 'node:path';
+import {captionText, readStoryboard, spokenText, storyboardPath} from './lib/storyboard.mjs';
+import {ROOT, styleArg, videoOf} from './lib/video.mjs';
 
 const args = process.argv.slice(2);
-const slug = args.find((a) => !a.startsWith('--'));
+const slug = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--style');
 if (!slug) {
-  console.error('Usage: npm run storyboard -- <slug> [--approve | --unapprove]');
+  console.error('Usage: npm run storyboard -- <slug> [--style <style>] [--approve | --unapprove]');
   process.exit(1);
 }
-const sb = readStoryboard(slug);
+const video = videoOf(slug, styleArg(args));
+const name = video.label;
+const sbRel = path.relative(ROOT, storyboardPath(video));
+const sb = readStoryboard(video);
 if (!sb) {
-  console.error(`No storyboard: src/videos/${slug}/storyboard.md (npm run new creates one).`);
+  console.error(`No storyboard: ${sbRel} (npm run new${video.variant ? ` -- ${name}` : ''} creates one).`);
   process.exit(1);
 }
 
@@ -65,6 +75,23 @@ if (target && Math.abs(total - target) > 8) warnings.push(`total ${total}s is fa
 const landscape = /landscape/i.test(sb.brief['format'] ?? '');
 if (!landscape && total > 60) warnings.push(`total ${total}s is over 60 s for a portrait Short (≤ 60 s posts everywhere; longer limits vary by platform)`);
 for (const k of ['topic', 'key takeaway']) if (!sb.brief[k] || /^…|TODO/.test(sb.brief[k])) warnings.push(`brief: "${k}" is empty`);
+// a style version speaks with the video's own voice: same beats, same words
+if (video.variant) {
+  const base = readStoryboard(slug);
+  if (!base) errors.push(`no storyboard for "${slug}", whose voice this style version uses`);
+  else {
+    if (base.beats.length !== sb.beats.length) errors.push(`${sb.beats.length} beats, but "${slug}" has ${base.beats.length}: a style version keeps the same beats (it shares the voice)`);
+    sb.beats.forEach((b) => {
+      const o = base.beats.find((x) => x.n === b.n);
+      if (!o) return;
+      if (o.from !== b.from || o.to !== b.to) errors.push(`beat ${b.n}: ${b.from}–${b.to} s, but "${slug}" has ${o.from}–${o.to} s (shared voice)`);
+      if (spokenText(o) !== spokenText(b)) errors.push(`beat ${b.n}: the VO's words differ from "${slug}" (only *highlights* may change; the voice is shared)`);
+    });
+  }
+  const capFile = path.join(ROOT, 'public', slug, `captions-${video.style}.json`);
+  fs.mkdirSync(path.dirname(capFile), {recursive: true});
+  fs.writeFileSync(capFile, JSON.stringify({style: video.style, beats: sb.beats.map((b) => ({n: b.n, caption: captionText(b)}))}, null, 2) + '\n');
+}
 const todos = sb.md.split('\n').filter((l) => /\bTODO\b/.test(l)).length;
 if (todos) errors.push(`${todos} line${todos > 1 ? 's' : ''} still contain TODO placeholders`);
 
@@ -81,13 +108,13 @@ if (args.includes('--approve')) {
     process.exit(1);
   }
   setStatus(`Status: approved · ${sb.hash} · ${today}`);
-  console.log(`✓ Storyboard "${slug}" approved (${sb.hash}). Building, rendering and the final voice are unlocked.`);
-  if (warnings.length) console.log(`  (approved with ${warnings.length} warning${warnings.length > 1 ? 's' : ''} — see npm run storyboard -- ${slug})`);
+  console.log(`✓ Storyboard "${name}" approved (${sb.hash}). Building, rendering and the final voice are unlocked.`);
+  if (warnings.length) console.log(`  (approved with ${warnings.length} warning${warnings.length > 1 ? 's' : ''} — see npm run storyboard -- ${name})`);
   process.exit(0);
 }
 if (args.includes('--unapprove')) {
   setStatus('Status: draft');
-  console.log(`Storyboard "${slug}" set back to draft.`);
+  console.log(`Storyboard "${name}" set back to draft.`);
   process.exit(0);
 }
 
@@ -117,7 +144,7 @@ const state =
   : `CHANGED since approval (${sb.status.hash} → ${sb.hash}) — needs re-approval`;
 
 console.log(rule('━'));
-console.log(`STORYBOARD · ${slug} · ${sb.title}`);
+console.log(`STORYBOARD · ${name} · ${sb.title}`);
 console.log(`Status: ${state}`);
 console.log(rule('━'));
 for (const [k, v] of Object.entries(sb.brief)) console.log(`${(k[0].toUpperCase() + k.slice(1) + ':').padEnd(18)}${wrap(v, 18)}`);
@@ -141,11 +168,13 @@ for (const b of sb.beats) {
 }
 console.log(rule('━'));
 console.log(`Total ${total} s (${Math.round(total * 30)} frames) · ${sb.beats.length} beats · VO ${voWords} words (${(voWords / (total || 1)).toFixed(1)} w/s)`);
-console.log(`Final voice (OpenAI) will send ${voChars} characters — check current TTS pricing.`);
+console.log(video.variant
+  ? `Voice: shared with "${slug}" (public/${slug}/), so no new voice is made: 0 characters to OpenAI.`
+  : `Final voice (OpenAI) will send ${voChars} characters — check current TTS pricing.`);
 if (errors.length) console.log(`\nErrors:\n${errors.map((e) => '  ✗ ' + e).join('\n')}`);
 if (warnings.length) console.log(`\nWarnings:\n${warnings.map((w) => '  ⚠ ' + w).join('\n')}`);
 if (!errors.length && !warnings.length) console.log('\nChecks: all good.');
 if (sb.status.state !== 'approved' || sb.status.hash !== sb.hash) {
-  console.log(`\nNext: review the board above, edit src/videos/${slug}/storyboard.md if needed, then\n      npm run storyboard -- ${slug} --approve`);
+  console.log(`\nNext: review the board above, edit ${sbRel} if needed, then\n      npm run storyboard -- ${name} --approve`);
 }
 process.exit(errors.length ? 1 : 0);

@@ -2,8 +2,9 @@
 /*
   Caption files from the voice's timing file: free, no voice or render needed.
 
-    npm run captions -- <slug>          → out/<slug>.srt + out/<slug>.vtt from public/<slug>/vo.timing.json (final voice)
-    npm run captions -- <slug> --dev    → from vo-dev.timing.json (for checking before the final voice)
+    npm run captions -- <slug>          → out/<slug>/<style>/captions.srt + .vtt from public/<slug>/vo.timing.json (final voice)
+    npm run captions -- <slug> --dev    → captions-dev.srt + .vtt from vo-dev.timing.json (for checking before the final voice)
+    npm run captions -- <slug> --style playful   → into the style version's folder, out/<slug>/playful/ (same voice, same cues)
 
   .srt is for uploading to the platforms; .vtt (WebVTT, same cues) is for a <video> on a web page.
 
@@ -16,6 +17,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {outDirOf, styleArg, videoOf} from './lib/video.mjs';
 
 const MAX_CHARS = 42; // one caption line: readable on a phone, the usual subtitle limit
 const MAX_WORDS = 7;
@@ -24,7 +26,7 @@ const LINGER_SEC = 0.4; // the last cue of a beat stays a moment after the words
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
-const slug = args.find((a) => !a.startsWith('--'));
+const slug = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--style');
 if (!slug) {
   console.error('Usage: npm run captions -- <slug> [--dev]');
   process.exit(1);
@@ -105,7 +107,7 @@ const stamp = (sec, sep) => {
 };
 const srt = cues.map((c, i) => `${i + 1}\n${stamp(c.start, ',')} --> ${stamp(c.end, ',')}\n${c.text}\n`).join('\n');
 const vtt = 'WEBVTT\n\n' + cues.map((c) => `${stamp(c.start, '.')} --> ${stamp(c.end, '.')}\n${c.text}\n`).join('\n');
-const outPath = path.join(root, 'out', `${slug}${dev ? '-dev' : ''}.srt`);
+const outPath = path.join(root, outDirOf(videoOf(slug, styleArg(process.argv.slice(2)))), `captions${dev ? '-dev' : ''}.srt`);
 fs.mkdirSync(path.dirname(outPath), {recursive: true});
 fs.writeFileSync(outPath, srt);
 fs.writeFileSync(outPath.replace(/\.srt$/, '.vtt'), vtt);
