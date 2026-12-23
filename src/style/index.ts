@@ -16,3 +16,5 @@ export * from './whiteboard/Board';
 export * from './whiteboard/WhiteboardVideo';
 // catalog style (default)
 export * from './catalog';
+// playful style
+export * from './playful';

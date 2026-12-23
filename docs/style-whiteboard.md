@@ -1,6 +1,6 @@
 # Style: "Whiteboard"
 
-The hand-drawn marker style, chosen with `npm run new -- <slug> --style whiteboard`. The default style is [catalog](style-catalog.md). The rules shared by every style (structure, text, colour meaning, **pacing**, safe area) are in [style-guide.md](style-guide.md); this page covers what is specific to whiteboard. Its values live in `src/style/theme.ts`. If a rule here and the code ever disagree, fix whichever is wrong in the same change.
+The hand-drawn marker style, chosen with `npm run new -- <slug> --style whiteboard`. The default style is [catalog](style-catalog.md). The rules shared by every style (structure, text, colour meaning, **pacing**, safe area) are in [style-guide.md](style-guide.md); this page covers what is specific to whiteboard. Its values live in `src/style/whiteboard/theme.ts` (shared ones in `src/style/base.ts`). If a rule here and the code ever disagree, fix whichever is wrong in the same change.
 
 ## 1. The idea in one line
 
@@ -66,7 +66,7 @@ Rules:
 | `C.red` | failure, warning, verdict | stamps, rings around the culprit, ✗ marks |
 | `C.hl` | emphasis | the `*highlighted*` word only |
 
-- Never write hex or rgba values in a video. Use `C`, `TINT` or `alpha(C.x, a)`. If you need a new shade, add it to `TINT` in `theme.ts`.
+- Never write hex or rgba values in a video. Use `C`, `TINT` or `alpha(C.x, a)`. If you need a new shade, add it to `TINT` in `whiteboard/theme.ts`.
 - Colours mean the same thing in every video. Red always means "bad", so a regular box should never be red.
 
 ## 6. Motion language
@@ -97,8 +97,8 @@ Rules:
 - No fade-to-white or crossfade "slides" between zones.
 - No bullet lists or three-tile feature rows. Show each point as a change to the diagram.
 - No stock photos and no emoji. Everything is drawn.
-- No new fonts or colours inside a video. Change the style in `theme.ts` instead.
+- No new fonts or colours inside a video. Change the style in `whiteboard/theme.ts` instead.
 
 ## 10. Changing the style
 
-Edit `src/style/theme.ts`. Every video picks it up on its next render. If a change alters how videos read (palette meaning, fonts, type scale), update this guide too. Re-render older videos only if you want them to match.
+Edit `src/style/whiteboard/theme.ts`. Every video picks it up on its next render. If a change alters how videos read (palette meaning, fonts, type scale), update this guide too. Re-render older videos only if you want them to match.

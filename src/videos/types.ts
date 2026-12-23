@@ -18,4 +18,9 @@ export type VideoDef = {
   defaultDurationInFrames: number;
   /** Fixed length that ignores the voice. Use only when the visuals aren't timed to the voice yet. */
   durationInFrames?: number;
+  /**
+   * Set on a style version (src/videos/<slug>/<style>/, id "<slug>-<style>"): the video it redraws.
+   * It plays that video's voice (public/<slug>/) and reads its captions from public/<slug>/captions-<style>.json.
+   */
+  variantOf?: {slug: string; style: 'catalog' | 'whiteboard' | 'playful'};
 };

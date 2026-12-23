@@ -58,6 +58,7 @@ Rules the parser relies on:
 - Fields are bullets: `- VO:`, `- Screen:`, `- Draw:`, `- Camera:`, `- Zone:`, `- Notes:`. A field can repeat, and an indented line continues the field above it.
 - **`VO` is what gets spoken.** `voice:dev` and `voice:final` read it directly, with `*emphasis*` and backticks removed. There is no separate narration file.
 - Don't edit the `Status:` line by hand; let `--approve` write it.
+- **Playful** videos use the fields a little differently: `Screen:` is the scene's small title (no highlight), `VO:` marks the key words the burned-in captions show in pink (`*Bloom filter*`; several per beat are fine), and `Camera:` is `cut`. The brief has a `Scene map` instead of a `World map`. See [style-playful.md](style-playful.md#storyboard-fields-in-playful).
 
 ## What the check looks at
 

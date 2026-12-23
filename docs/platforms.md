@@ -32,7 +32,7 @@ npm run render -- <slug>                           # master only
 npm run draft -- <slug> --platform instagram       # half-res preview of one platform's framing
 ```
 
-Outputs are `out/<slug>-<platform>.mp4` (master: `out/<slug>.mp4`). **Platforms with identical settings are rendered once and copied**: Instagram, Facebook and Threads share one render, so portrait `all` takes 3 renders (YouTube 4K, TikTok, Meta). The web file takes no render of its own: it is shrunk from the YouTube render, which has the same safe box. A 48 s Short takes a few minutes in total, mostly the 4K render.
+Outputs go to `out/<slug>/<style>/<platform>.mp4` (master: `master.mp4`, drafts: `draft.mp4` or `<platform>-draft.mp4`), where `<style>` is the video's style (catalog, whiteboard or playful, read from its `index.tsx`). **Platforms with identical settings are rendered once and copied**: Instagram, Facebook and Threads share one render, so portrait `all` takes 3 renders (YouTube 4K, TikTok, Meta). The web file takes no render of its own: it is shrunk from the YouTube render, which has the same safe box. A 48 s Short takes a few minutes in total, mostly the 4K render.
 
 ## Safe areas: how one video fits every app
 
@@ -64,7 +64,7 @@ At render time each platform file is **shrunk slightly and centred into that pla
 ## Uploading
 
 - Upload each platform's own file **directly**. Never re-upload a video downloaded from TikTok, because its watermark gets reach reduced on the other apps.
-- **Captions:** upload `out/<slug>.srt` (`npm run captions -- <slug>`) with the video. Many people watch with the sound off, and captions also help deaf and hard-of-hearing viewers. Every platform file shares the same voice track, so the one file fits all of them. Captions are not burned into the picture: the on-screen headline already uses the narration's key words, and a second sentence would break the one-sentence rule and sit under the apps' own overlays.
+- **Captions:** upload `out/<slug>/<style>/captions.srt` (`npm run captions -- <slug>`) with the video. Many people watch with the sound off, and captions also help deaf and hard-of-hearing viewers. Every platform file shares the same voice track, so the one file fits all of them. Captions are not burned into the picture (catalog, whiteboard): the on-screen headline already uses the narration's key words, and a second sentence would break the one-sentence rule and sit under the apps' own overlays. **Playful** videos burn their captions in by design, inside the safe area; upload the `.srt` anyway for search and the apps' own caption setting.
   - **YouTube:** Subtitles → Add language → Upload file → "With timing", and choose the `.srt`. YouTube also indexes the text.
   - **Facebook:** add captions in the video's settings and upload the `.srt`. If it rejects the file, rename a copy so the name ends in a locale, e.g. `<slug>.en_US.srt`.
   - **TikTok and Instagram:** turn on the app's auto-captions and correct them against the `.srt` text where needed.
@@ -78,9 +78,9 @@ At render time each platform file is **shrunk slightly and centred into that pla
 
 | File | What |
 |---|---|
-| `out/<slug>-web.mp4` | 720 × 1280 (portrait) or 1280 × 720, H.264 CRF 26 + AAC 128 kbps, fast start |
-| `out/<slug>-web.jpg` | poster: half a second after beat 1's narration ends, while the hook holds still (`--poster <sec>` to pick another moment) |
-| `out/<slug>.vtt` | captions (WebVTT), the same cues as the `.srt` |
+| `out/<slug>/<style>/web.mp4` | 720 × 1280 (portrait) or 1280 × 720, H.264 CRF 26 + AAC 128 kbps, fast start |
+| `out/<slug>/<style>/web.jpg` | poster: half a second after beat 1's narration ends, while the hook holds still (`--poster <sec>` to pick another moment) |
+| `out/<slug>/<style>/captions.vtt` | captions (WebVTT), the same cues as the `.srt` |
 
 A web page has no app overlays, so the web file uses the master safe box. It is shrunk from a render with that box (YouTube's 4K in `all`, or the master); asked for on its own, it renders a temporary 1080p source and deletes it. Drafts (`--draft`) render it at half size like any other platform, without poster or captions.
 
