@@ -81,7 +81,7 @@ A recorded human voice also works: save it as `public/<slug>/vo.wav`, and use `n
 }
 ```
 
-- **Per-video overrides:** create `src/videos/<slug>/tts.json` with only the keys you want to change, e.g. `{"final": {"elevenlabs": {"voice": "<id>"}}}`. A video pinned to another service also sets `"engine"` (Bloom filter stays on OpenAI `cedar`).
+- **Per-video overrides:** create `src/videos/<slug>/tts.json` with only the keys you want to change, e.g. `{"final": {"elevenlabs": {"voice": "<id>"}}}`. A video pinned to another service also sets `"engine"`.
 - **One-off flags:** `--voice <name>`, `--rate <wpm>` (say), `--model <id>`, `--speed <n>` (final), `--engine <name>` (final), `--no-fit`, and `--only 3,5`, which regenerates just those beats and ignores the cache for them.
 
 ### Dev voice (macOS `say`)
