@@ -1,5 +1,5 @@
 /* =====================================================================
-   THE STYLE — "Catalog" (default for new videos)
+   THE STYLE — "Catalog" (npm run new -- <slug> --style catalog; the default is playful)
    Clean white paper with a faint grid, heavy display headlines, crisp cards with soft shadows,
    rounded tiles that fill with colour. Calm pacing: few camera moves, one thing at a time.
    Inspired by the Bang Motion "white catalog" explainer (github.com/bangtutorial/bang-motion, MIT).

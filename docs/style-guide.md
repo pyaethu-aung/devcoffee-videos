@@ -1,12 +1,12 @@
 # Style guide: rules for every video
 
-This project has three styles. Every video uses exactly one, chosen when it is created (catalog unless the user asks for another), and all videos share the rules on this page. **Playful** breaks a few of them on purpose; its exceptions are listed in [style-playful.md](style-playful.md#exceptions-to-the-shared-rules).
+This project has three styles. Every video uses exactly one, chosen when it is created (playful unless the user asks for another), and all videos share the rules on this page. **Playful** breaks a few of them on purpose; its exceptions are listed in [style-playful.md](style-playful.md#exceptions-to-the-shared-rules).
 
 | Style | Looks like | Choose with | Guide |
 |---|---|---|---|
-| **catalog** (default) | clean white grid paper, heavy display headlines, crisp cards with soft shadows, tiles that fill with colour | `npm run new -- <slug>` | [style-catalog.md](style-catalog.md) |
+| **catalog** | clean white grid paper, heavy display headlines, crisp cards with soft shadows, tiles that fill with colour | `npm run new -- <slug> --style catalog` | [style-catalog.md](style-catalog.md) |
 | **whiteboard** | dry-erase marker on an off-white board, hand-drawn wobbling lines | `npm run new -- <slug> --style whiteboard` | [style-whiteboard.md](style-whiteboard.md) |
-| **playful** | cream dot paper, chunky outlined cards, candy colours, characters, hard cuts between scenes, burned-in captions | `npm run new -- <slug> --style playful` | [style-playful.md](style-playful.md) |
+| **playful** (default) | cream dot paper, chunky outlined cards, candy colours, characters, hard cuts between scenes, burned-in captions | `npm run new -- <slug>` | [style-playful.md](style-playful.md) |
 
 ## 1. Structure: one world, one camera
 - A video is one continuous **world**. Each part of the story gets an **area** about one screen in size.

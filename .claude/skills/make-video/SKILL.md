@@ -1,14 +1,14 @@
 ---
 name: make-video
-description: Make a system-design YouTube Short (catalog, whiteboard or playful style) in this Remotion project, from a topic to a finished MP4. Use when the user asks to make, create or produce a video or Short about a topic (e.g. "Make a video about consistent hashing", "/make-video rate limiting"), or to continue, re-time or finish one that's in progress. Storyboard first, with the user's approval before any build, render or paid voice.
-argument-hint: <topic or slug> [--landscape] [--seconds N] [--style whiteboard|playful]
+description: Make a system-design YouTube Short (playful, catalog or whiteboard style) in this Remotion project, from a topic to a finished MP4. Use when the user asks to make, create or produce a video or Short about a topic (e.g. "Make a video about consistent hashing", "/make-video rate limiting"), or to continue, re-time or finish one that's in progress. Storyboard first, with the user's approval before any build, render or paid voice.
+argument-hint: <topic or slug> [--landscape] [--seconds N] [--style catalog|whiteboard]
 ---
 
 # Make a video
 
 Topic or video from the user: **$ARGUMENTS**
 
-You produce one video in one of the house styles: **catalog** (default), **whiteboard** (only if the user asks for hand-drawn) or **playful** (only if the user asks for it, or for characters, cartoon-style or burned-in captions). Don't ask which style; use catalog unless the user names another. The work runs in three phases with **hard stops**: the user must reply before you continue past each one. Read these before starting: `CLAUDE.md` (hard rules), `docs/style-guide.md` (shared rules, **pacing**), the style's guide (`docs/style-catalog.md`, `docs/style-whiteboard.md` or `docs/style-playful.md`, which also lists the shared rules playful breaks), `docs/components.md`, `docs/storyboard.md`. Use the style's starter (`src/videos/_template/`, `_template-whiteboard/` or `_template-playful/`) as the structural starting point.
+You produce one video in one of the house styles: **playful** (default: characters, hard cuts, burned-in captions), **catalog** (only if the user asks for it, or for a clean product-page look) or **whiteboard** (only if the user asks for hand-drawn). Don't ask which style; use playful unless the user names another. The work runs in three phases with **hard stops**: the user must reply before you continue past each one. Read these before starting: `CLAUDE.md` (hard rules), `docs/style-guide.md` (shared rules, **pacing**), the style's guide (`docs/style-catalog.md`, `docs/style-whiteboard.md` or `docs/style-playful.md`, which also lists the shared rules playful breaks), `docs/components.md`, `docs/storyboard.md`. Use the style's starter (`src/videos/_template/`, `_template-whiteboard/` or `_template-playful/`) as the structural starting point.
 
 ## Phase 0: where are we?
 
@@ -18,7 +18,7 @@ You produce one video in one of the house styles: **catalog** (default), **white
 
 ## Phase 1: storyboard (cheap; no code, no renders)
 
-1. `npm run new -- <slug> "<Title>"` (add `--landscape` for 16:9, `--style whiteboard` for hand-drawn, `--style playful` for playful). Add `--seconds N` only if the user asked for a length; the default is 45.
+1. `npm run new -- <slug> "<Title>"` (add `--landscape` for 16:9, `--style catalog` for catalog, `--style whiteboard` for hand-drawn). Add `--seconds N` only if the user asked for a length; the default is 45.
 2. Write the content of `src/videos/<slug>/storyboard.md` (format: `docs/storyboard.md`):
    - **Brief:** topic, audience, a one-sentence key takeaway, length target, the one diagram that carries the story, **facts to verify with sources**, and the world map (zones about 1900 px tall stacked down the board).
    - **Beats** follow the outline in `docs/workflow.md`: hook → mechanism → (happy path) → the catch → tradeoff → real world plus a close that echoes the hook. Usually 5–7 beats.

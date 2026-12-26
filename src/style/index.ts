@@ -14,7 +14,7 @@ export * from './whiteboard/Marks';
 export * from './whiteboard/Shapes';
 export * from './whiteboard/Board';
 export * from './whiteboard/WhiteboardVideo';
-// catalog style (default)
+// catalog style
 export * from './catalog';
-// playful style
+// playful style (default)
 export * from './playful';

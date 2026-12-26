@@ -17,5 +17,5 @@ export const VIDEOS: VideoDef[] = ctx
   .filter((v): v is VideoDef => !!v)
   .sort((a, b) => a.id.localeCompare(b.id));
 
-/** the starters, shown in Studio under "examples": catalog (default), whiteboard and playful */
+/** the starters, shown in Studio under "examples": playful (default), catalog and whiteboard */
 export const TEMPLATES = [template, templateWhiteboard, templatePlayful];

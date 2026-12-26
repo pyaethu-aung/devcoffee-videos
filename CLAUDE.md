@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-This project makes system-design explainer videos in **Remotion**, in one of three styles (**catalog** by default, **whiteboard** or **playful**): **portrait** 9:16 (default; Shorts, Reels, TikTok, Threads) or **landscape** 16:9 (regular videos), 30 fps. Every video must look like it belongs to the same series, and is **made once, then rendered for every platform** (YouTube 4K, TikTok, Instagram, Facebook, Threads).
+This project makes system-design explainer videos in **Remotion**, in one of three styles (**playful** by default, **catalog** or **whiteboard**): **portrait** 9:16 (default; Shorts, Reels, TikTok, Threads) or **landscape** 16:9 (regular videos), 30 fps. Every video must look like it belongs to the same series, and is **made once, then rendered for every platform** (YouTube 4K, TikTok, Instagram, Facebook, Threads).
 
 ## Making a video
 Use the **`make-video` skill** (`.claude/skills/make-video/SKILL.md`). It triggers on "Make a video about X" or `/make-video X`, and walks through storyboard → build → final with stops for the user's approval. The rules below apply whether or not the skill is used.
@@ -15,7 +15,7 @@ Use the **`make-video` skill** (`.claude/skills/make-video/SKILL.md`). It trigge
 
 ## Read first
 - `docs/style-guide.md`: the rules for every video (structure, **pacing**, text, colour meaning, safe area). **Follow them.**
-- `docs/style-catalog.md` (default style), `docs/style-whiteboard.md` or `docs/style-playful.md`: the look of the video's style (playful also lists the shared rules it breaks on purpose).
+- `docs/style-playful.md` (default style), `docs/style-catalog.md` or `docs/style-whiteboard.md`: the look of the video's style (playful also lists the shared rules it breaks on purpose).
 - `docs/components.md`: the components and helpers in `src/style`.
 - `docs/storyboard.md`: the storyboard format, checks, and approval gate.
 - `docs/platforms.md`: orientations, platforms, resolutions (4K for YouTube), safe areas, uploading.
@@ -25,7 +25,7 @@ Use the **`make-video` skill** (`.claude/skills/make-video/SKILL.md`). It trigge
 
 ## Commands
 ```bash
-npm run new -- <slug> "Title" [--landscape] [--style whiteboard|playful]   # scaffold a video (catalog style by default; creates storyboard.md)
+npm run new -- <slug> "Title" [--landscape] [--style catalog|whiteboard]   # scaffold a video (playful style by default; creates storyboard.md)
 npm run storyboard -- <slug>                  # print the text storyboard + checks (show this to the user)
 npm run storyboard -- <slug> --approve        # ONLY when the user approves
 npm run dev                                   # Remotion Studio
@@ -42,7 +42,7 @@ npm run render -- <slug>                      # master only → out/<slug>/<styl
 ```
 
 ## Hard rules
-1. **Use only `src/style`.** No hex or rgba values, font names, or ad-hoc sizes inside `src/videos/**`. Use the style's tokens: catalog `K`, `KSURF`, `KTYPE`, `KFONT`, `KMOTION`; whiteboard `C`, `TINT`, `alpha()`, `TYPE`, `STROKE`, `FONT`; playful `P`, `PTINT`, `PCHAR`, `PTYPE`, `PFONT`, `PLINE`, `PMOTION`. A video uses one style only (`CatalogVideo`, `WhiteboardVideo` or `PlayfulVideo`), chosen when it is created: catalog unless the user asks for another. If something is missing, add a token or component to `src/style` (and document it in `docs/components.md`). Never fork the style inside a video.
+1. **Use only `src/style`.** No hex or rgba values, font names, or ad-hoc sizes inside `src/videos/**`. Use the style's tokens: catalog `K`, `KSURF`, `KTYPE`, `KFONT`, `KMOTION`; whiteboard `C`, `TINT`, `alpha()`, `TYPE`, `STROKE`, `FONT`; playful `P`, `PTINT`, `PCHAR`, `PTYPE`, `PFONT`, `PLINE`, `PMOTION`. A video uses one style only (`CatalogVideo`, `WhiteboardVideo` or `PlayfulVideo`), chosen when it is created: playful unless the user asks for another. If something is missing, add a token or component to `src/style` (and document it in `docs/components.md`). Never fork the style inside a video.
 2. **Deterministic.** Everything is a pure function of `useCurrentFrame()`. No `Math.random()`, `Date.now()`, `useState`/`useEffect` animation, or per-frame accumulation. Use `rnd(i)` and `prog()`/`life()`.
 3. **One world, one camera, calm pacing.** Each video is one world with an area per part of the story, and the camera (`createCamera`) moves between them. No crossfades and no slide-style sections. The camera holds during a beat and makes at most one gentle move (≥ 36 frames); the picture holds still ≥ 1 s after each beat's narration; elements enter one at a time, ≥ 15 frames apart; nothing floats or loops. Details: `docs/style-guide.md` §2. **Playful** instead runs scenes with hard cuts and lets characters blink and sweat (`docs/style-playful.md`, Exceptions); its other pacing rules are the same.
 4. **Text.** One `<Say>` sentence on screen at a time, at most one `*highlighted*` word, sentence case with no full stop, nothing under 30 px, and no more than two levels of text per beat. **Playful:** a small scene title plus burned-in captions of the VO, whose `*highlights*` turn pink.

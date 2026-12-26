@@ -1,5 +1,5 @@
 /* =====================================================================
-   THE STYLE — "Playful" (npm run new -- <slug> --style playful; the default is catalog)
+   THE STYLE — "Playful" (default for new videos)
    Warm cream paper with a dot grid, chunky white cards with thick ink outlines and hard shadows,
    candy colours, little characters (hash blobs, a database with a face), a small title per scene,
    hard cuts between scenes and burned-in phrase captions with pink key words.
