@@ -2,9 +2,9 @@
 
 These are short videos that explain system-design ideas, made in code with [Remotion](https://www.remotion.dev). Every video uses one of three house styles, defined once in `src/style/`:
 
-- **catalog** (default): clean white grid paper, heavy headlines, crisp cards and tiles that fill with colour, with calm pacing. Inspired by [Bang Motion](https://github.com/bangtutorial/bang-motion)'s white catalog explainer (MIT).
+- **catalog**: clean white grid paper, heavy headlines, crisp cards and tiles that fill with colour, with calm pacing (`--style catalog`). Inspired by [Bang Motion](https://github.com/bangtutorial/bang-motion)'s white catalog explainer (MIT).
 - **whiteboard**: dry-erase marker on a board, hand-drawn lines (`--style whiteboard`).
-- **playful**: cream dot paper, chunky outlined cards, candy colours, little characters, hard cuts between scenes and burned-in captions (`--style playful`).
+- **playful** (default): cream dot paper, chunky outlined cards, candy colours, little characters, hard cuts between scenes and burned-in captions.
 
 **Make once, publish everywhere:** each video is written, voiced and reviewed once. One command then renders a file for each platform: **YouTube (4K), TikTok, Instagram, Facebook and Threads**, each fitted to that app's safe area. Videos are **portrait** 9:16 (Shorts/Reels, the default) or **landscape** 16:9 (regular videos). See [docs/platforms.md](docs/platforms.md).
 
@@ -45,7 +45,7 @@ Rendering and the paid final voice **refuse to run until the storyboard is appro
 | Command | What it does |
 |---|---|
 | `npm run dev` | Opens Remotion Studio |
-| `npm run new -- <slug> ["Title"] [--seconds N] [--landscape] [--style whiteboard\|playful]` | Copies the starter (catalog by default) into `src/videos/<slug>/` and creates `public/<slug>/`. Portrait by default; `--landscape` for 16:9. `--seconds` is optional; the length follows the voice once it exists |
+| `npm run new -- <slug> ["Title"] [--seconds N] [--landscape] [--style catalog\|whiteboard]` | Copies the starter (playful by default) into `src/videos/<slug>/` and creates `public/<slug>/`. Portrait by default; `--landscape` for 16:9. `--seconds` is optional; the length follows the voice once it exists |
 | `npm run storyboard -- <slug> [--approve\|--unapprove]` | Prints the text storyboard with checks (pace, text length, TODOs, voice characters); `--approve` locks it |
 | `npm run draft -- <slug>` | Half-resolution render to `out/<slug>/<style>/draft.mp4` *(needs an approved storyboard)* |
 | `npm run render -- <slug> [--platform all\|youtube,tiktok,…]` | Master to `out/<slug>/<style>/master.mp4`, or one file per platform to `out/<slug>/<style>/<platform>.mp4` (YouTube in 4K; `web` = a 720p file for a blog, with a poster and captions). Uses `public/<slug>/vo.*` automatically *(needs approval)* |

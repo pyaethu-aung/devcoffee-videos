@@ -1,8 +1,8 @@
-# Style: "Playful"
+# Style: "Playful" (default)
 
-Warm cream paper with a dot grid, chunky white cards with thick ink outlines and hard shadows, candy colours, and little characters that do the work: round hash functions with googly eyes, a database with a face. Scenes switch with a hard cut, each with a small title at the top, and the narration is burned in as short captions with its key words in pink. Choose it with `npm run new -- <slug> --style playful`. The default style is [catalog](style-catalog.md).
+Warm cream paper with a dot grid, chunky white cards with thick ink outlines and hard shadows, candy colours, and little characters that do the work: round hash functions with googly eyes, a database with a face. Scenes switch with a hard cut, each with a small title at the top, and the narration is burned in as short captions with its key words in pink. It is the default style: `npm run new -- <slug>`.
 
-The rules shared by every style are in [style-guide.md](style-guide.md); playful keeps them **except where this page says otherwise** (see [Exceptions](#exceptions-to-the-shared-rules)). Components are in [components.md](components.md#playful-style), and all values are in `src/style/playful/tokens.ts`.
+The rules shared by every style are in [style-guide.md](style-guide.md); playful keeps them **except where this page says otherwise** (see [Exceptions](#exceptions-to-the-shared-rules)). Components are in [components.md](components.md#playful-style-default), and all values are in `src/style/playful/tokens.ts`.
 
 ## Surface
 - **Cream paper** (`P.paper`) with a faint 36 px dot grid, in screen space. No camera, no glows, no grain.

@@ -1,4 +1,4 @@
-/* "Catalog" style — the default for new videos. See docs/style-catalog.md. */
+/* "Catalog" style. See docs/style-catalog.md. */
 export * from './tokens';
 export * from './appear';
 export * from './Text';

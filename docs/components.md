@@ -1,6 +1,6 @@
 # Components and helpers
 
-Everything here is exported from `src/style`. There are three families: **catalog** (the default; see [the catalog section](#catalog-style-default)), **playful** ([the playful section](#playful-style)) and **whiteboard** (the rest of this page). A video uses one family's shell and objects; the camera, timing, voice and motion helpers are shared (`src/style/base.ts`, `motion.ts`, `camera.ts`, `voice.tsx`, `format.ts`). Each style lives in its own folder: `src/style/whiteboard/`, `src/style/catalog/`, `src/style/playful/`. Inside a video, import it like this:
+Everything here is exported from `src/style`. There are three families: **playful** (the default; see [the playful section](#playful-style-default)), **catalog** ([the catalog section](#catalog-style)) and **whiteboard** (the rest of this page). A video uses one family's shell and objects; the camera, timing, voice and motion helpers are shared (`src/style/base.ts`, `motion.ts`, `camera.ts`, `voice.tsx`, `format.ts`). Each style lives in its own folder: `src/style/whiteboard/`, `src/style/catalog/`, `src/style/playful/`. Inside a video, import it like this:
 
 ```ts
 import {Say, Note, Box, Arrow, C, TYPE, prog, life} from '../../../style'; // from src/videos/<slug>/scenes/
@@ -77,7 +77,7 @@ Shared (`base.ts`): `FORMAT/W/H/FPS`, `sec()`, `alpha()`, `SAFE`. Whiteboard (`w
 
 If a video builds something that a second topic would want (a hash ring, a queue, a load balancer, a B-tree node), move it into its style's folder (`src/style/<style>/`). Then export it from `src/style/index.ts` (or the style's `index.ts`), add a row here, and make the original video import it. Anything that only one video uses stays in that video's `scenes/` folder.
 
-## Catalog style (default)
+## Catalog style
 
 Source: `src/style/catalog/`. All HTML, placed straight in the scene fragment (no `<Layer>`), in world pixels. Every object takes `at` (starts entering) and optional `out` (starts leaving; leave it off and let the camera glide away instead). Entrances come from `appear(f, at, out, from, exitTo)`: slide `KMOTION.travel` px in from a side with a short blur, hold still, leave quickly.
 
@@ -105,7 +105,7 @@ The shell: white grid paper (moves with the camera), two soft glows drifting slo
 | `<Line x1 y1 x2 y2 at dur? color? head? dashed?>` | straight connector that draws itself | |
 | `<Dot x1 y1 x2 y2 at dur?>` | a dot travelling along a path (hash, request, packet) | |
 
-## Playful style
+## Playful style (default)
 
 Cream dot paper, chunky outlined cards, characters, hard cuts and burned-in captions. Rules and exceptions: [style-playful.md](style-playful.md). Names carry a `P` prefix. Coordinates are **screen** pixels of the canvas (there is no camera); `(x, y)` is an object's centre unless noted. Every object pops in at `at` with a small overshoot and holds still.
 

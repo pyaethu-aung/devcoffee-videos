@@ -10,7 +10,7 @@ These are the steps from a topic to a finished MP4. The starter (`src/videos/_te
 npm run new -- consistent-hashing "Consistent hashing" --seconds 45
 ```
 
-Add `--landscape` for a 16:9 regular video (the default is portrait 9:16), `--style whiteboard` for the hand-drawn style and `--style playful` for the playful style (the default is catalog). `--seconds` is optional (default 45). It only sets the length target and the length used before a voice exists. After that, the length follows the voice.
+Add `--landscape` for a 16:9 regular video (the default is portrait 9:16), `--style catalog` for the clean catalog style and `--style whiteboard` for the hand-drawn style (the default is playful). `--seconds` is optional (default 45). It only sets the length target and the length used before a voice exists. After that, the length follows the voice.
 
 This creates `src/videos/consistent-hashing/` from the starter template (including a `storyboard.md` to fill in) and creates `public/consistent-hashing/` for its audio. The slug becomes the composition id and the name of the output file.
 

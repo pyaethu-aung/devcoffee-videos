@@ -1,6 +1,6 @@
-# Style: "Catalog" (default)
+# Style: "Catalog"
 
-Clean white grid paper, bold display headlines, crisp cards with soft shadows and rounded tiles that fill with colour. It reads like a well-designed product page explaining one idea. The rules shared by every style, including **pacing**, are in [style-guide.md](style-guide.md). Components are in [components.md](components.md#catalog-style-default), and all values are in `src/style/catalog/tokens.ts`.
+Clean white grid paper, bold display headlines, crisp cards with soft shadows and rounded tiles that fill with colour. It reads like a well-designed product page explaining one idea. Choose it with `npm run new -- <slug> --style catalog`; the default style is [playful](style-playful.md). The rules shared by every style, including **pacing**, are in [style-guide.md](style-guide.md). Components are in [components.md](components.md#catalog-style), and all values are in `src/style/catalog/tokens.ts`.
 
 Inspired by the "white catalog" explainer of [Bang Motion](https://github.com/bangtutorial/bang-motion) (MIT).
 

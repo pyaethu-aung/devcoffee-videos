@@ -21,10 +21,10 @@ const flag = (name) => {
 // --seconds is optional: it only sets the storyboard's length target and the length used before
 // a voice exists. After `npm run voice:dev`, the video's length follows the voice automatically.
 const seconds = Number(flag('--seconds') ?? 45);
-// --style: catalog (default; clean white paper, cards, calm), whiteboard (hand-drawn marker) or
-// playful (cream dot paper, chunky cards, characters, hard cuts, burned-in captions)
+// --style: catalog (clean white paper, cards, calm), whiteboard (hand-drawn marker) or
+// playful (default; cream dot paper, chunky cards, characters, hard cuts, burned-in captions)
 const styleFlag = flag('--style');
-const style = styleFlag ?? 'catalog';
+const style = styleFlag ?? 'playful';
 const STARTERS = {catalog: '_template', whiteboard: '_template-whiteboard', playful: '_template-playful'};
 if (!STARTERS[style]) {
   console.error(`Unknown --style "${style}". Use: ${Object.keys(STARTERS).join(', ')}`);

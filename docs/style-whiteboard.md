@@ -1,6 +1,6 @@
 # Style: "Whiteboard"
 
-The hand-drawn marker style, chosen with `npm run new -- <slug> --style whiteboard`. The default style is [catalog](style-catalog.md). The rules shared by every style (structure, text, colour meaning, **pacing**, safe area) are in [style-guide.md](style-guide.md); this page covers what is specific to whiteboard. Its values live in `src/style/whiteboard/theme.ts` (shared ones in `src/style/base.ts`). If a rule here and the code ever disagree, fix whichever is wrong in the same change.
+The hand-drawn marker style, chosen with `npm run new -- <slug> --style whiteboard`. The default style is [playful](style-playful.md). The rules shared by every style (structure, text, colour meaning, **pacing**, safe area) are in [style-guide.md](style-guide.md); this page covers what is specific to whiteboard. Its values live in `src/style/whiteboard/theme.ts` (shared ones in `src/style/base.ts`). If a rule here and the code ever disagree, fix whichever is wrong in the same change.
 
 ## 1. The idea in one line
 
