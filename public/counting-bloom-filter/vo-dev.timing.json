@@ -1,0 +1,93 @@
+{
+  "slug": "counting-bloom-filter",
+  "mode": "dev",
+  "engine": "say",
+  "voice": "Samantha",
+  "model": null,
+  "fps": 30,
+  "fittedToDev": false,
+  "totalSec": 57,
+  "totalFrames": 1710,
+  "beats": [
+    {
+      "n": 1,
+      "text": "A Bloom filter can't forget. Remove alice, and dave can go missing too, because they share a bit.",
+      "caption": "A Bloom filter can't *forget.* Remove alice, and dave can go *missing* too, because they *share* a bit.",
+      "startSec": 0.25,
+      "endSec": 5.831,
+      "startFrame": 8,
+      "endFrame": 175,
+      "tempo": 1
+    },
+    {
+      "n": 2,
+      "text": "A counting Bloom filter fixes that. Swap every bit for a small counter. To add alice, add one to each of its three counters.",
+      "caption": "A *counting* Bloom filter fixes that. Swap every bit for a small *counter.* To add alice, add *one* to each of its three counters.",
+      "startSec": 6.9,
+      "endSec": 14.2,
+      "startFrame": 207,
+      "endFrame": 426,
+      "tempo": 1
+    },
+    {
+      "n": 3,
+      "text": "Add dave too, and the counter they share goes up to two.",
+      "caption": "Add dave too, and the counter they *share* goes up to *two.*",
+      "startSec": 15.3,
+      "endSec": 18.258,
+      "startFrame": 459,
+      "endFrame": 548,
+      "tempo": 1
+    },
+    {
+      "n": 4,
+      "text": "To remove alice, subtract one from each. The shared counter drops to one, not zero, so dave is still there.",
+      "caption": "To remove alice, *subtract* one from each. The shared counter drops to *one,* not zero, so dave is *still there.*",
+      "startSec": 19.7,
+      "endSec": 26.453,
+      "startFrame": 591,
+      "endFrame": 794,
+      "tempo": 1
+    },
+    {
+      "n": 5,
+      "text": "But be careful. Now erin joins. Carol never did, yet all three counters say yes. Remove carol, and dave goes missing. Only remove what you added.",
+      "caption": "But be careful. Now erin joins. Carol *never* did, yet all three counters say *yes.* Remove carol, and dave goes *missing.* Only remove what you *added.*",
+      "startSec": 27.5,
+      "endSec": 36.682,
+      "startFrame": 825,
+      "endFrame": 1100,
+      "tempo": 1
+    },
+    {
+      "n": 6,
+      "text": "The price is memory. Each slot takes four bits instead of one, so the filter is four times bigger.",
+      "caption": "The price is *memory.* Each slot takes *four* bits instead of one, so the filter is *four times* bigger.",
+      "startSec": 38,
+      "endSec": 43.543,
+      "startFrame": 1140,
+      "endFrame": 1306,
+      "tempo": 1
+    },
+    {
+      "n": 7,
+      "text": "It was built for web caches, where pages come and go. If your data never leaves, use bits. If it does, count.",
+      "caption": "It was built for *web caches,* where pages come and go. If your data never leaves, use *bits.* If it does, *count.*",
+      "startSec": 44.9,
+      "endSec": 51.926,
+      "startFrame": 1347,
+      "endFrame": 1558,
+      "tempo": 1
+    },
+    {
+      "n": 8,
+      "text": "Follow for more system design.",
+      "caption": "Follow for more *system design.*",
+      "startSec": 53.3,
+      "endSec": 55.071,
+      "startFrame": 1599,
+      "endFrame": 1652,
+      "tempo": 1
+    }
+  ]
+}
