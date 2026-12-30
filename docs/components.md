@@ -125,7 +125,7 @@ The shell: cream dot paper, the platform safe-area fit, burned-in captions from 
 |---|---|---|
 | `PCard` | `at, out?, x, y, w, h, fill?, children` | Chunky white card; children are positioned inside it |
 | `PName` | `text, at, out?, x, y, fill?` | A quoted name chip: "alice". `fill={P.yellow}` for a second item |
-| `PBits` | `layout, n, at, label?, slot?(i)` | A card of slots in rows. `slot(i)` returns `{on?, flipAt?, offAt?, ring?, ringAt?}`: green "1" once flipped, back to "0" from `offAt`, a coloured ring to point at one |
+| `PBits` | `layout, n, at, label?, slot?(i)` | A card of slots in rows. `slot(i)` returns `{on?, flipAt?, offAt?, ring?, ringAt?}`: green "1" once flipped, back to "0" from `offAt`, a coloured ring to point at one. For slots that hold any number, return `{counts: [{f, to}, …]}` instead of on/flipAt/offAt: green from 1 up, popping on every change |
 | `pbitsLayout` | `{x, y, n, cols, cell=104, gap=10}` | Where the card and each slot sit (`slot(i)`, `center(i)`, `top(i)`, `w`, `h`); use it for cables. `(x, y)` = card's top-left |
 | `PCounter` | `x, y, at, to, dur, unit?, from?` | Black pill whose number counts up ("10,000,000 users") |
 | `PBadge` | `x, y, at, text='?', size=110` | Yellow round badge |

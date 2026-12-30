@@ -61,7 +61,8 @@ export const PHint: React.FC<{text: string; at: number; out?: number; x: number;
 
 /* ---------- slots (bits, buckets) ---------- */
 
-export type PSlot = {on?: boolean; flipAt?: number; offAt?: number; ring?: string; ringAt?: number};
+/** `counts`: for slots that hold a number (counters, queue depth): each change as {f, to}, in any order; replaces on/flipAt/offAt */
+export type PSlot = {on?: boolean; flipAt?: number; offAt?: number; ring?: string; ringAt?: number; counts?: {f: number; to: number}[]};
 
 /** Layout of a PBits card: where the card is and where each slot sits (for cables). (x, y) = card's top-left. */
 export const pbitsLayout = ({x, y, n, cols, cell = 104, gap = 10}: {x: number; y: number; n: number; cols: number; cell?: number; gap?: number}) => {
@@ -78,14 +79,16 @@ export const pbitsLayout = ({x, y, n, cols, cell = 104, gap = 10}: {x: number; y
 
 /**
  * One slot: cream "0", or green "1" once `flipAt` has passed (it pops); back to "0" from `offAt` (it pops again).
- * A ring (red / yellow / green) marks it.
+ * With `counts` it shows any number: cream "0", green from 1 up, popping on every change. A ring (red / yellow / green) marks it.
  */
 export const PSlotCell: React.FC<{i: number; slot: PSlot; size: number}> = ({i, slot, size}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const off = slot.offAt !== undefined && f >= slot.offAt;
-  const flipAt = off ? (slot.offAt as number) : (slot.flipAt ?? -1e9);
-  const on = !off && (!!slot.on || (slot.flipAt !== undefined && f >= slot.flipAt));
+  const change = slot.counts?.filter((c) => c.f <= f).reduce((a, c) => (c.f >= a.f ? c : a), {f: -1e9, to: 0});
+  const flipAt = change ? change.f : off ? (slot.offAt as number) : (slot.flipAt ?? -1e9);
+  const value = change ? change.to : !off && (!!slot.on || (slot.flipAt !== undefined && f >= slot.flipAt)) ? 1 : 0;
+  const on = value > 0;
   const p = ppop(f, flipAt, fps, {damping: 10, stiffness: 300, mass: 0.5});
   const bump = f >= flipAt && f < flipAt + 24 ? 1 + 0.15 * Math.sin(Math.min(1, p) * Math.PI) : 1;
   const r = slot.ring && f >= (slot.ringAt ?? 0) ? ppop(f, slot.ringAt ?? 0, fps) : 0;
@@ -98,7 +101,7 @@ export const PSlotCell: React.FC<{i: number; slot: PSlot; size: number}> = ({i, 
       <div style={{position: 'absolute', inset: 0, background: on ? P.green : P.cell, border: `${PLINE.outline}px solid ${P.ink}`,
         borderRadius: 14, boxShadow: `4px 4px 0 ${P.ink}`, transform: `scale(${bump})`, display: 'flex', alignItems: 'center',
         justifyContent: 'center', fontFamily: PFONT.mono, fontWeight: 800, fontSize: PTYPE.bit, color: on ? P.white : P.ink}}>
-        {on ? '1' : '0'}
+        {value}
       </div>
       <div style={{position: 'absolute', left: 0, right: 0, top: size + 4, textAlign: 'center', fontFamily: PFONT.mono,
         fontWeight: 500, fontSize: PTYPE.bitIndex, color: P.mute}}>{i}</div>
